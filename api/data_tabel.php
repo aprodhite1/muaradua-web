@@ -1,10 +1,10 @@
 <?php
 /**
  * api/data_tabel.php
- * GET    ?desa_id=X             — semua tabel milik desa
- * GET    ?id=X                  — satu tabel (untuk view)
- * POST   {desa_id,kategori,judul,headers[],rows[][]} — tambah
- * DELETE ?id=X                  — hapus
+ * GET    ?desa_id=X             &#8212; semua tabel milik desa
+ * GET    ?id=X                  &#8212; satu tabel (untuk view)
+ * POST   {desa_id,kategori,judul,headers[],rows[][]} &#8212; tambah
+ * DELETE ?id=X                  &#8212; hapus
  */
 require_once '../config/db.php';
 require_once '../config/helpers.php';

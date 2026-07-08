@@ -1,7 +1,7 @@
 <?php
 /**
  * api/foto.php
- * CRUD foto desa — hanya admin yang sedang login bisa upload/hapus
+ * CRUD foto desa &#8212; hanya admin yang sedang login bisa upload/hapus
  */
 require_once '../config/db.php';
 require_once '../config/helpers.php';

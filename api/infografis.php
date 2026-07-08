@@ -1,9 +1,9 @@
 <?php
 /**
  * api/infografis.php
- * GET    ?desa_id=X  → daftar infografis publik
- * POST   { desa_id, judul, kategori, emoji, deskripsi } → tambah (admin)
- * DELETE ?id=X       → hapus (admin)
+ * GET    ?desa_id=X  &#8594; daftar infografis publik
+ * POST   { desa_id, judul, kategori, emoji, deskripsi } &#8594; tambah (admin)
+ * DELETE ?id=X       &#8594; hapus (admin)
  */
 session_start();
 header('Content-Type: application/json');
@@ -40,7 +40,7 @@ if ($method === 'POST') {
     $desa_id   = intval($_SESSION['admin_desa_id']);
     $judul     = trim($data['judul']     ?? '');
     $kategori  = trim($data['kategori']  ?? '');
-    $emoji     = trim($data['emoji']     ?? '📊');
+    $emoji     = trim($data['emoji']     ?? '&#128202;');
     $deskripsi = trim($data['deskripsi'] ?? '');
     $warna_bg  = trim($data['warna_bg']  ?? '#EEF3FA');
 

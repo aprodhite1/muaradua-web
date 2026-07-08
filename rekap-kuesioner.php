@@ -50,34 +50,80 @@ foreach ($desas as $d) {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Rekap Kuesioner <?= $tahunQ ?> — Kecamatan Muaradua</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="css/style.css"/>
   <style>
-    body { background:#f0f4f8; }
-    .rk-wrap  { max-width:1200px; margin:2rem auto; padding:0 1rem; }
-    .rk-header{ background:linear-gradient(135deg,#0F2944,#1e6091); color:#fff; border-radius:12px; padding:2rem 2.5rem; margin-bottom:1.5rem; }
-    .rk-header h1 { margin:0 0 .3rem; font-size:1.6rem; }
-    .rk-header p  { margin:0; opacity:.8; }
-    .rk-ctrl  { display:flex; gap:1rem; flex-wrap:wrap; align-items:center; margin-bottom:1.25rem; }
-    .rk-ytab  { padding:.35rem 1rem; border-radius:20px; font-size:.85rem; font-weight:600;
-      text-decoration:none; border:2px solid #1a3a5c; color:#1a3a5c; background:#fff; transition:.15s; }
-    .rk-ytab:hover,.rk-ytab.active { background:#1a3a5c; color:#fff; }
-    .rk-layout { display:grid; grid-template-columns:220px 1fr; gap:1.25rem; }
-    .rk-nav   { background:#fff; border-radius:10px; padding:1rem; box-shadow:0 1px 6px rgba(0,0,0,.08); height:fit-content; }
-    .rk-nav-title { font-size:.7rem; font-weight:700; text-transform:uppercase; color:#999; padding:.5rem .5rem .25rem; }
-    .rk-nav a { display:block; padding:.5rem .75rem; border-radius:6px; font-size:.8rem; color:#333;
-      text-decoration:none; border-left:3px solid transparent; transition:.15s; }
-    .rk-nav a:hover,.rk-nav a.active { background:#EEF3FA; color:#0F2944; border-left-color:#0F2944; font-weight:600; }
-    .rk-content { background:#fff; border-radius:10px; box-shadow:0 1px 6px rgba(0,0,0,.08); overflow:auto; }
-    .rk-sec-head { background:#0F2944; color:#fff; padding:.75rem 1.5rem; font-weight:700; font-size:1rem; }
-    .rk-tbl { width:100%; border-collapse:collapse; font-size:.82rem; min-width:700px; }
-    .rk-tbl th { background:#1a3a5c; color:#fff; padding:.55rem .75rem; text-align:left; white-space:nowrap; }
-    .rk-tbl th.num { text-align:center; }
-    .rk-tbl td { padding:.5rem .75rem; border-bottom:1px solid #eee; vertical-align:top; }
-    .rk-tbl tr:nth-child(even) td { background:#f8fafe; }
-    .rk-tbl td.num { text-align:center; font-weight:600; }
-    .rk-tbl tr.total-row td { background:#0F2944!important; color:#fff; font-weight:700; }
-    .rk-empty { text-align:center; padding:3rem; color:#aaa; }
-    .rk-chip  { display:inline-block; background:#EEF3FA; color:#1a3a5c; padding:.15rem .55rem; border-radius:20px; font-size:.75rem; }
+    body { background: var(--bg-light); font-family: var(--font); }
+    .rk-wrap  { max-width: 1200px; margin: 3rem auto; padding: 0 1.5rem; }
+    .rk-header{ 
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); 
+      color: #fff; 
+      border-radius: var(--radius-md); 
+      padding: 2.25rem 2.5rem; 
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .rk-header h1 { margin: 0 0 0.5rem; font-size: 1.8rem; font-weight: 800; color: #fff; letter-spacing: -0.025em; }
+    .rk-header p  { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .rk-ctrl  { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.5rem; }
+    .rk-ytab  { 
+      padding: 0.5rem 1.25rem; 
+      border-radius: 99px; 
+      font-size: 0.85rem; 
+      font-weight: 600;
+      text-decoration: none; 
+      border: 1px solid var(--border); 
+      color: var(--text-mid); 
+      background: var(--white); 
+      transition: var(--transition); 
+      box-shadow: var(--shadow-sm);
+    }
+    .rk-ytab:hover { border-color: var(--primary); color: var(--primary); }
+    .rk-ytab.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+    .rk-layout { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; }
+    .rk-nav   { 
+      background: var(--white); 
+      border-radius: var(--radius-md); 
+      padding: 1.25rem 1rem; 
+      box-shadow: var(--shadow-sm); 
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      height: fit-content; 
+    }
+    .rk-nav-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); padding: 0.5rem 0.75rem 0.35rem; letter-spacing: 0.08em; }
+    .rk-nav a { 
+      display: block; 
+      padding: 0.65rem 0.85rem; 
+      border-radius: var(--radius-sm); 
+      font-size: 0.85rem; 
+      color: var(--text-mid);
+      font-weight: 500;
+      text-decoration: none; 
+      border-left: 3px solid transparent; 
+      transition: var(--transition); 
+    }
+    .rk-nav a:hover { background: var(--bg-section); color: var(--primary); }
+    .rk-nav a.active { background: rgba(29, 78, 137, 0.08); color: var(--primary); border-left-color: var(--primary); font-weight: 700; }
+    .rk-content { 
+      background: var(--white); 
+      border-radius: var(--radius-md); 
+      box-shadow: var(--shadow-sm); 
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      overflow: auto; 
+    }
+    .rk-sec-head { background: var(--primary-dark); color: #fff; padding: 1rem 1.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.015em; }
+    .rk-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 700px; }
+    .rk-tbl th { background: var(--bg-section); color: var(--text-dark); padding: 0.85rem 1rem; text-align: left; white-space: nowrap; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1.5px solid var(--border); }
+    .rk-tbl th.num { text-align: right; }
+    .rk-tbl td { padding: 0.85rem 1rem; border-bottom: 1px solid rgba(15, 23, 42, 0.04); vertical-align: middle; color: var(--text-mid); }
+    .rk-tbl tr:nth-child(even) td { background: rgba(15, 23, 42, 0.01); }
+    .rk-tbl td.num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .rk-tbl tr:hover td { background: var(--bg-section); color: var(--text-dark); }
+    .rk-tbl tr.total-row td { background: var(--primary-dark) !important; color: #fff; font-weight: 700; }
+    .rk-tbl tr.total-row:hover td { background: var(--primary-dark) !important; color: #fff; }
+    .rk-empty { text-align: center; padding: 4rem 2rem; color: var(--text-light); font-size: 0.95rem; }
+    .rk-chip  { display: inline-block; background: rgba(29, 78, 137, 0.08); color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
     @media(max-width:700px){.rk-layout{grid-template-columns:1fr;}.rk-nav{display:none;}}
   </style>
 </head>

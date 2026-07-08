@@ -1,9 +1,9 @@
 <?php
 /**
  * api/penduduk.php
- * GET    ?desa_id=X  → ambil data penduduk
- * POST   { desa_id, rt, rw, laki_laki, perempuan } → tambah
- * DELETE ?id=X       → hapus baris
+ * GET    ?desa_id=X  &#8594; ambil data penduduk
+ * POST   { desa_id, rt, rw, laki_laki, perempuan } &#8594; tambah
+ * DELETE ?id=X       &#8594; hapus baris
  */
 
 session_start();

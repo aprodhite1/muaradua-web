@@ -27,7 +27,7 @@ function isAdminLoggedIn(int $desa_id): bool {
 }
 
 /**
- * Proteksi halaman admin — redirect ke login jika belum login
+ * Proteksi halaman admin &#8212; redirect ke login jika belum login
  */
 function requireAdminPage(array $desa, string $base_url): void {
     if (!isAdminLoggedIn((int)$desa['id'])) {

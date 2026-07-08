@@ -1,6 +1,6 @@
 <?php
 /**
- * panel_kuesioner.php — panel admin kuesioner desa (Word-style)
+ * panel_kuesioner.php &#8212; panel admin kuesioner desa (Word-style)
  * Di-include dari admin.php masing-masing desa
  * Variabel yang tersedia: $pdo, $desa (array)
  */
@@ -62,6 +62,8 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
 .kues-judul { text-align:center; margin:14px 0 18px; }
 .kues-judul h2 { font-size:14pt; font-weight:700; text-transform:uppercase; margin:0 0 3px; text-decoration:underline; }
 .kues-judul .sub { font-size:10pt; color:#333; }
+/* Readonly field */
+.kf-readonly { font-family:'Times New Roman',Times,serif; font-size:11pt; color:#1a3a5c; font-weight:600; padding:1px 4px; border-bottom:1px solid #bbb; display:inline-block; min-width:180px; background:#f5f8ff; }
 /* Section */
 .kues-section { margin-bottom:16px; }
 .kues-sec-head {
@@ -132,7 +134,7 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
 
   <!-- TOOLBAR -->
   <div class="kues-toolbar-bar">
-    <h3>📝 Kuesioner Desa</h3>
+    <h3>&#128221; Kuesioner Desa</h3>
 
     <!-- Pilih tahun -->
     <div class="kues-year-tabs">
@@ -141,7 +143,7 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
          onclick="event.preventDefault(); showPanel('kuesioner',null); window.location='?ktahun=<?= $tl['tahun'] ?>';"
          class="kues-year-tab <?= $tl['status'] ?> <?= $tl['tahun']==$tahunAktif?'active':'' ?>">
         <?= $tl['tahun'] ?>
-        <?= $tl['status']==='selesai'?' ✔':'  ✏' ?>
+        <?= $tl['status']==='selesai'?' &#10004;':'  &#9999;' ?>
       </a>
       <?php endforeach; ?>
     </div>
@@ -151,12 +153,12 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
       <div class="kues-add-year-form">
         <input type="number" id="inputTahunBaru" value="<?= date('Y') ?>"
                min="2020" max="2099" placeholder="Tahun"/>
-        <button class="btn btn-outline btn-sm" onclick="bukaKuesionerBaru()">＋ Tahun Baru</button>
+        <button class="btn btn-outline btn-sm" onclick="bukaKuesionerBaru()">&#65291; Tahun Baru</button>
       </div>
-      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Cetak</button>
+      <button class="btn btn-outline btn-sm" onclick="window.print()">&#128424;&#65039; Cetak</button>
       <?php if($kHeader): ?>
       <button class="btn btn-danger btn-sm"
-              onclick="if(confirm('Hapus kuesioner tahun <?=$tahunAktif?>?')) hapusKuesioner(<?=$tahunAktif?>)">🗑️ Hapus</button>
+              onclick="if(confirm('Hapus kuesioner tahun <?=$tahunAktif?>?')) hapusKuesioner(<?=$tahunAktif?>)">&#128465;&#65039; Hapus</button>
       <?php endif; ?>
     </div>
   </div>
@@ -169,10 +171,9 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
 
     <!-- KOP SURAT -->
     <div class="kues-kop">
-      <div class="kues-kop-logo">🏛️</div>
-      <h1>Pemerintah Desa <?= e($desa['nama']) ?></h1>
-      <p>Kecamatan Muaradua, Kabupaten OKU Selatan, Provinsi Sumatera Selatan</p>
-      <p><?= $kHeader ? ('Telp: '.e($nilai['no_telp'] ?? '-').' | Email: '.e($nilai['email_desa'] ?? '-')) : '&nbsp;' ?></p>
+      <div class="kues-kop-logo">&#128203;</div>
+      <h1>KUESIONER PENDATAAN DESA</h1>
+      <p>Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua &#183; Kabupaten OKU Selatan &#183; Provinsi Sumatera Selatan</p>
     </div>
 
     <!-- JUDUL -->
@@ -182,7 +183,7 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
       <?php if($kHeader): ?>
       <div style="margin-top:6px;">
         <span class="kbadge <?= 'kbadge-'.$kHeader['status'] ?>">
-          <?= $kHeader['status']==='selesai' ? '✅ Telah Diselesaikan' : '✏️ Draft — Belum Final' ?>
+          <?= $kHeader['status']==='selesai' ? '&#9989; Telah Diselesaikan' : '&#9999;&#65039; Draft &#8212; Belum Final' ?>
         </span>
       </div>
       <?php endif; ?>
@@ -200,10 +201,12 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
       <div class="kues-sec-head"><?= htmlspecialchars($bagian) ?></div>
       <table class="kues-tbl">
       <?php foreach ($pertanyaan as $p):
-        $k    = $p['kode'];
-        $tipe = $p['tipe'];
-        $val  = $nilai[$k] ?? '';
-        // Sub-section header (optional key 'sub')
+        $k      = $p['kode'];
+        $tipe   = $p['tipe'];
+        $isRO   = !empty($p['readonly']);
+        // Nilai: pakai nilai tersimpan, atau default jika readonly & belum tersimpan
+        $val    = $nilai[$k] ?? ($isRO ? ($p['default'] ?? '') : '');
+        // Sub-section header
         if (!empty($p['sub'])): ?>
       </table>
       <div class="kues-subsec-head"><?= htmlspecialchars($p['sub']) ?></div>
@@ -214,15 +217,22 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
         <td class="td-lbl"><?= htmlspecialchars($p['label']) ?></td>
         <td class="td-sep">:</td>
         <td class="td-val">
-          <?php if ($tipe === 'text'): ?>
+          <?php if ($isRO): ?>
+            <!-- Field readonly: tampil sebagai teks, nilai dikirim via hidden -->
+            <span class="kf-readonly"><?= htmlspecialchars($val) ?></span>
+            <input type="hidden" name="nilai[<?=$k?>]" value="<?= htmlspecialchars($val, ENT_QUOTES) ?>"/>
+          <?php elseif ($tipe === 'text'): ?>
             <input class="kf-input" type="text" name="nilai[<?=$k?>]"
-                   value="<?= htmlspecialchars($val, ENT_QUOTES) ?>" placeholder="<?= htmlspecialchars($p['label']) ?>"/>
+                   value="<?= htmlspecialchars($val, ENT_QUOTES) ?>" placeholder="Isi di sini&#8230;"/>
+          <?php elseif ($tipe === 'phone'): ?>
+            <input class="kf-input" type="tel" name="nilai[<?=$k?>]"
+                   value="<?= htmlspecialchars($val, ENT_QUOTES) ?>" placeholder="08xxxxxxxxxx"/>
           <?php elseif ($tipe === 'number'): ?>
             <input class="kf-input" type="number" name="nilai[<?=$k?>]"
                    value="<?= $val !== '' ? (int)$val : '' ?>" placeholder="0" min="0"/>
           <?php elseif ($tipe === 'select'): ?>
             <select class="kf-select" name="nilai[<?=$k?>]">
-              <option value="">— Pilih —</option>
+              <option value="">&#8212; Pilih &#8212;</option>
               <?php foreach ($p['opsi'] as $opt): ?>
               <option value="<?= htmlspecialchars($opt, ENT_QUOTES) ?>" <?= $val===$opt?'selected':'' ?>>
                 <?= htmlspecialchars($opt) ?>
@@ -244,7 +254,7 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
 
     <!-- IDENTITAS PENGISI -->
     <div class="kues-section">
-      <div class="kues-sec-head">IX. IDENTITAS PENGISI KUESIONER</div>
+      <div class="kues-sec-head">BLOK VIII &#8212; IDENTITAS PENGISI KUESIONER</div>
       <table class="kues-tbl">
         <tr>
           <td class="td-no">1.</td><td class="td-lbl">Nama Pengisi</td><td class="td-sep">:</td>
@@ -265,8 +275,8 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
           <td class="td-no">4.</td><td class="td-lbl">Status Pengisian</td><td class="td-sep">:</td>
           <td class="td-val">
             <select class="kf-select" name="status">
-              <option value="draft"   <?= ($kHeader['status'] ?? '')!=='selesai'?'selected':'' ?>>✏️ Draft (masih bisa diedit)</option>
-              <option value="selesai" <?= ($kHeader['status'] ?? '')==='selesai'?'selected':'' ?>>✅ Selesai (siap tampil di website)</option>
+              <option value="draft"   <?= ($kHeader['status'] ?? '')!=='selesai'?'selected':'' ?>>&#9999;&#65039; Draft (masih bisa diedit)</option>
+              <option value="selesai" <?= ($kHeader['status'] ?? '')==='selesai'?'selected':'' ?>>&#9989; Selesai (siap tampil di website)</option>
             </select>
           </td>
         </tr>
@@ -276,7 +286,7 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
     <!-- Tombol simpan -->
     <div style="text-align:center;margin:1.5rem 0 1rem;font-family:Arial,sans-serif;">
       <button type="button" class="btn kbtn" id="btnSimpan" onclick="simpanKuesioner()" style="padding:.6rem 2rem;font-size:1rem;">
-        💾 Simpan Kuesioner <?= $tahunAktif ?>
+        &#128190; Simpan Kuesioner <?= $tahunAktif ?>
       </button>
     </div>
 
@@ -289,8 +299,7 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
         <strong><?= e($desa['nama_kepala_desa'] ?? '( ................... )') ?></strong>
       </div>
       <div class="kues-ttd-box">
-        <p><?= $kHeader ? htmlspecialchars($nilai['batas_utara']??'', ENT_QUOTES) : '&nbsp;' ?>,
-           <?= date('d') ?> <?= ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][(int)date('m')] ?> <?= $tahunAktif ?></p>
+        <p><?= e($desa['nama']) ?>, <?= date('d') ?> <?= ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][(int)date('m')] ?> <?= $tahunAktif ?></p>
         <p>Pengisi Kuesioner,</p>
         <div class="kues-ttd-line"></div>
         <strong id="ttdNamaPengisi"><?= htmlspecialchars($kHeader['pengisi_nama'] ?? '( ................... )', ENT_QUOTES) ?></strong>
@@ -303,6 +312,14 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
 
 </div><!-- #panel-kuesioner -->
 
+<?php
+// &#9472;&#9472; Tampilkan kuesioner lingkungan jika jumlah dusun > 0 &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
+$jmlDusun = (int)($nilai['b6_jml_dusun'] ?? 0);
+if ($kHeader && $jmlDusun > 0):
+  require __DIR__ . '/panel_kuesioner_lingkungan.php';
+endif;
+?>
+
 <script>
 // Update nama di tanda tangan saat diketik
 document.querySelector('[name="pengisi_nama"]')?.addEventListener('input', function() {
@@ -311,7 +328,7 @@ document.querySelector('[name="pengisi_nama"]')?.addEventListener('input', funct
 
 async function simpanKuesioner() {
   const btn = document.getElementById('btnSimpan');
-  btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+  btn.disabled = true; btn.textContent = '&#9203; Menyimpan...';
 
   const form = document.getElementById('formKuesioner');
   const fd   = new FormData(form);
@@ -344,19 +361,19 @@ async function simpanKuesioner() {
     showMsg('kuesioner', 'Gagal: ' + e.message, false);
   } finally {
     btn.disabled = false;
-    btn.textContent = '💾 Simpan Kuesioner <?= $tahunAktif ?>';
+    btn.textContent = '&#128190; Simpan Kuesioner <?= $tahunAktif ?>';
   }
 }
 
 /**
- * FIX: bukaKuesionerBaru — langsung redirect ke URL baru dengan ktahun,
+ * FIX: bukaKuesionerBaru &#8212; langsung redirect ke URL baru dengan ktahun,
  * tanpa mencoba showPanel dulu (yang menyebabkan link hilang).
  * Panel 'kuesioner' akan aktif karena admin.php membaca ?ktahun= dan
  * menyimpan panel aktif via sessionStorage.
  */
 function bukaKuesionerBaru() {
   const t = parseInt(document.getElementById('inputTahunBaru').value);
-  if (!t || t < 2020 || t > 2099) { alert('Masukkan tahun yang valid (2020–2099).'); return; }
+  if (!t || t < 2020 || t > 2099) { alert('Masukkan tahun yang valid (2020&#8211;2099).'); return; }
 
   // Cek apakah tahun sudah ada di daftar
   const existing = document.querySelectorAll('.kues-year-tab');

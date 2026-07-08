@@ -1,9 +1,9 @@
 <?php
 /**
  * api/ekonomi.php
- * GET ?desa_id=X   — Ambil data ekonomi
- * POST             — Tambah data (admin only)
- * DELETE ?id=X     — Hapus data (admin only)
+ * GET ?desa_id=X   &#8212; Ambil data ekonomi
+ * POST             &#8212; Tambah data (admin only)
+ * DELETE ?id=X     &#8212; Hapus data (admin only)
  */
 require_once '../config/db.php';
 require_once '../config/helpers.php';
@@ -27,7 +27,7 @@ if ($method === 'POST') {
     $mata_pencaharian = trim($body['mata_pencaharian'] ?? '');
     $jumlah          = (int)($body['jumlah'] ?? 0);
     $persentase      = (float)($body['persentase'] ?? 0);
-    $emoji           = trim($body['emoji'] ?? '💼');
+    $emoji           = trim($body['emoji'] ?? '&#128188;');
 
     if (!isAdminLoggedIn($desa_id)) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
     if (!$mata_pencaharian) { echo json_encode(['success'=>false,'message'=>'Mata pencaharian harus diisi']); exit; }

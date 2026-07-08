@@ -31,9 +31,9 @@ $kategoriList = array_keys($tabelByKat);
 
 // Peta ikon per kategori
 $katIcon = [
-    'Kependudukan' => '👥', 'Pendidikan' => '📚', 'Ekonomi' => '💼',
-    'Kesehatan' => '🏥', 'Infrastruktur' => '🏗️', 'Pertanian' => '🌾',
-    'Sosial & Budaya' => '🤝', 'Lainnya' => '📋',
+    'Kependudukan' => '&#128101;', 'Pendidikan' => '&#128218;', 'Ekonomi' => '&#128188;',
+    'Kesehatan' => '&#127973;', 'Infrastruktur' => '&#127959;&#65039;', 'Pertanian' => '&#127806;',
+    'Sosial & Budaya' => '&#129309;', 'Lainnya' => '&#128203;',
 ];
 ?>
 <!DOCTYPE html>
@@ -41,7 +41,7 @@ $katIcon = [
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Data Desa – <?= e($desa['nama']) ?> | Kecamatan Muaradua</title>
+  <title>Data Desa &#8211; <?= e($desa['nama']) ?> | Kecamatan Muaradua</title>
   <meta name="description" content="Data statistik Desa <?= e($desa['nama']) ?>, Kecamatan Muaradua, OKU Selatan."/>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
@@ -156,7 +156,7 @@ $katIcon = [
   <!-- HERO -->
   <section class="data-hero">
     <div class="container">
-      <div class="badge-pill">📊 Data Desa</div>
+      <div class="badge-pill">&#128202; Data Desa</div>
       <h1>Data Statistik Desa <?= e($desa['nama']) ?></h1>
       <p>Data kependudukan dan informasi desa yang dikelola secara transparan dan terbuka.</p>
     </div>
@@ -172,12 +172,12 @@ $katIcon = [
         <ul>
           <li>
             <a href="#" class="active" onclick="return showSec('kependudukan',this)">
-              <span class="si">👥</span> Kependudukan
+              <span class="si">&#128101;</span> Kependudukan
             </a>
           </li>
           <?php foreach($kategoriList as $kat):
             $sid = katSlug($kat);
-            $ico = $katIcon[$kat] ?? '📊';
+            $ico = $katIcon[$kat] ?? '&#128202;';
           ?>
           <li>
             <a href="#" onclick="return showSec('<?= e($sid) ?>',this)">
@@ -189,10 +189,10 @@ $katIcon = [
         <hr/>
         <div class="dl-sidebar-title">Tautan</div>
         <ul>
-          <li><a href="infografis.php"><span class="si">📈</span> Infografis</a></li>
-          <li><a href="pengumuman.php"><span class="si">📢</span> Pengumuman</a></li>
-          <li><a href="login.php"><span class="si">🔐</span> Admin</a></li>
-          <li><a href="/muaradua-web/"><span class="si">🏛️</span> ← Kecamatan</a></li>
+          <li><a href="infografis.php"><span class="si">&#128200;</span> Infografis</a></li>
+          <li><a href="pengumuman.php"><span class="si">&#128226;</span> Pengumuman</a></li>
+          <li><a href="login.php"><span class="si">&#128272;</span> Admin</a></li>
+          <li><a href="/muaradua-web/"><span class="si">&#127963;&#65039;</span> &#8592; Kecamatan</a></li>
         </ul>
       </aside>
 
@@ -202,7 +202,7 @@ $katIcon = [
         <!-- KEPENDUDUKAN -->
         <div id="ds-kependudukan" class="ds active">
           <div class="sec-head">
-            <h3>👥 Data Kependudukan</h3>
+            <h3>&#128101; Data Kependudukan</h3>
             <p>Statistik penduduk Desa <?= e($desa['nama']) ?> per RT/RW.</p>
           </div>
 
@@ -214,7 +214,7 @@ $katIcon = [
           </div>
 
           <div class="dc">
-            <div class="dc-head">📋 Data Penduduk per RT/RW</div>
+            <div class="dc-head">&#128203; Data Penduduk per RT/RW</div>
             <div class="dc-body">
               <table>
                 <thead><tr><th>RW</th><th>RT</th><th>Laki-laki</th><th>Perempuan</th><th>Total</th><th>KK</th></tr></thead>
@@ -241,16 +241,16 @@ $katIcon = [
         <?php if(empty($kategoriList)): ?>
         <div id="ds-kosong" class="ds">
           <div class="dc"><div class="empty-state">
-            <div class="ei">📋</div>
+            <div class="ei">&#128203;</div>
             <h4>Belum Ada Data</h4>
             <p>Admin desa belum menambahkan data tabel.</p>
-            <a href="login.php" class="btn btn-outline" style="margin-top:.75rem">🔐 Login Admin</a>
+            <a href="login.php" class="btn btn-outline" style="margin-top:.75rem">&#128272; Login Admin</a>
           </div></div>
         </div>
 
         <?php else: foreach($tabelByKat as $kat => $tabels):
           $sid = katSlug($kat);
-          $ico = $katIcon[$kat] ?? '📊';
+          $ico = $katIcon[$kat] ?? '&#128202;';
         ?>
         <div id="ds-<?= e($sid) ?>" class="ds">
           <div class="sec-head">
@@ -266,7 +266,7 @@ $katIcon = [
             </div>
             <div class="dc-body">
               <?php if(empty($tbl['headers'])): ?>
-              <div class="empty-state"><div class="ei">📭</div><p>Tabel belum memiliki kolom.</p></div>
+              <div class="empty-state"><div class="ei">&#128237;</div><p>Tabel belum memiliki kolom.</p></div>
               <?php else: ?>
               <table>
                 <thead>
@@ -310,11 +310,11 @@ $katIcon = [
           <li><a href="infografis.php">Infografis</a></li>
           <li><a href="pengumuman.php">Pengumuman</a></li>
           <li><a href="login.php">Admin</a></li>
-          <li><a href="/muaradua-web/">← Kecamatan</a></li>
+          <li><a href="/muaradua-web/">&#8592; Kecamatan</a></li>
         </ul></div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> · Kecamatan Muaradua</p>
+        <p>&copy; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p>
       </div>
     </div>
   </footer>

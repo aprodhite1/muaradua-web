@@ -1,6 +1,6 @@
 <?php
 /**
- * Debug tool — http://localhost/muaradua-web/api/debug_session.php
+ * Debug tool &#8212; http://localhost/muaradua-web/api/debug_session.php
  * Akses SETELAH login ke admin
  */
 require_once '../config/db.php';

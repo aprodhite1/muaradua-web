@@ -31,12 +31,25 @@ $totalFoto = count($fotoData);
 $pendudukData   = $pdo->prepare("SELECT * FROM penduduk    WHERE desa_id=? ORDER BY rw,rt"); $pendudukData->execute([$desa['id']]); $pendudukData=$pendudukData->fetchAll();
 $infografisData = $pdo->prepare("SELECT * FROM infografis  WHERE desa_id=? ORDER BY created_at DESC"); $infografisData->execute([$desa['id']]); $infografisData=$infografisData->fetchAll();
 $pengumumanData = $pdo->prepare("SELECT * FROM pengumuman  WHERE desa_id=? ORDER BY tanggal DESC"); $pengumumanData->execute([$desa['id']]); $pengumumanData=$pengumumanData->fetchAll();
+
+// &#9472;&#9472; Data lingkungan: ambil jumlah dusun dari kuesioner terakhir &#9472;&#9472;
+$tahunAdmin  = (int)(isset($_GET['ktahun']) ? $_GET['ktahun'] : date('Y'));
+$stJmlDusun  = $pdo->prepare("SELECT kv.nilai FROM kuesioner k JOIN kuesioner_nilai kv ON kv.kuesioner_id=k.id WHERE k.desa_id=? AND k.tahun=? AND kv.kode='b6_jml_dusun' LIMIT 1");
+$stJmlDusun->execute([$desa['id'], $tahunAdmin]);
+$jmlDusunAdmin = (int)($stJmlDusun->fetchColumn() ?: 0);
+// Status masing-masing lingkungan
+$lingStatusAll = [];
+if ($jmlDusunAdmin > 0) {
+    $stLS = $pdo->prepare("SELECT no_lingkungan, nama_lingkungan, status FROM kuesioner_lingkungan WHERE desa_id=? AND tahun=? ORDER BY no_lingkungan");
+    $stLS->execute([$desa['id'], $tahunAdmin]);
+    foreach ($stLS->fetchAll() as $ls) $lingStatusAll[$ls['no_lingkungan']] = $ls;
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Dashboard Admin – Desa <?= e($desa['nama']) ?></title>
+  <title>Dashboard Admin &mdash; Desa <?= e($desa['nama']) ?></title>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
     body{background:var(--bg-light);margin:0;}
@@ -79,33 +92,52 @@ $pengumumanData = $pdo->prepare("SELECT * FROM pengumuman  WHERE desa_id=? ORDER
       <div class="admin-sidebar-brand-icon"><?= e($desa['emoji']) ?></div>
       <div><h3>Dashboard Admin</h3><span>Desa <?= e($desa['nama']) ?></span></div>
     </div>
-    <nav class="admin-sidebar-menu">
+        <nav class="admin-sidebar-menu">
       <div class="admin-menu-label">Menu Utama</div>
-      <a href="#" class="active" onclick="showPanel('dashboard',this)">🏠 Dashboard</a>
+      <a href="#" class="active" onclick="showPanel('dashboard',this)">&#127968; Dashboard</a>
       <div class="admin-menu-label">Data Desa</div>
-      <a href="#" onclick="showPanel('penduduk',this)">👥 Data Penduduk</a>
-      <a href="#" onclick="showPanel('datadesa',this)">📋 Kelola Data Desa</a>
+      <a href="#" onclick="showPanel('penduduk',this)">&#128101; Data Penduduk</a>
+      <a href="#" onclick="showPanel('datadesa',this)">&#128203; Kelola Data Desa</a>
       <div class="admin-menu-label">Konten</div>
-      <a href="#" onclick="showPanel('infografis',this)">📈 Kelola Infografis</a>
-      <a href="#" onclick="showPanel('pengumuman',this)">📢 Pengumuman</a>
-      <a href="#" onclick="showPanel('foto',this)">📷 Foto Desa</a>
+      <a href="#" onclick="showPanel('infografis',this)">&#128200; Kelola Infografis</a>
+      <a href="#" onclick="showPanel('pengumuman',this)">&#128226; Pengumuman</a>
+      <a href="#" onclick="showPanel('foto',this)">&#128247; Foto Desa</a>
       <div class="admin-menu-label">Kuesioner</div>
-      <a href="#" onclick="showPanel('kuesioner',this)">📝 Kuesioner Desa</a>
+      <a href="#" onclick="showPanel('kuesioner',this)">&#128221; Kuesioner Desa</a>
+      <?php if ($jmlDusunAdmin > 0): ?>
+      <a href="#" onclick="showPanel('lingkungan-list',this)" style="font-weight:600;">
+        &#127960; Kuesioner Dusun/Lingkungan
+        <span style="margin-left:auto;background:<?= array_sum(array_map(fn($l)=>$l['status']==="selesai"?1:0, $lingStatusAll)) === $jmlDusunAdmin ? '#059669':'#D97706' ?>;color:#fff;border-radius:20px;padding:.05rem .45rem;font-size:.7rem;">
+          <?= array_sum(array_map(fn($l)=>$l['status']==="selesai"?1:0, $lingStatusAll)) ?>/<?= $jmlDusunAdmin ?>
+        </span>
+      </a>
+      <?php for ($i=1; $i<=$jmlDusunAdmin; $i++):
+        $ls  = $lingStatusAll[$i] ?? null;
+        $nm  = ($ls['nama_lingkungan'] ?? '') ?: 'Lingkungan '.$i;
+        $st  = $ls['status'] ?? '';
+        $ico = $st==='selesai' ? '&#9989;' : ($st==='draft' ? '&#9999;' : '&#9675;');
+      ?>
+      <a href="#" onclick="showPanel('lingkungan-<?= $i ?>',this)"
+         style="padding-left:2rem;font-size:.82rem;">
+        <?= $ico ?> <?= htmlspecialchars($nm) ?>
+      </a>
+      <?php endfor; ?>
+      <?php endif; ?>
       <div class="admin-menu-label">Akun</div>
-      <a href="index.php" target="_blank">🌐 Lihat Website</a>
-      <a href="?logout=1" onclick="return confirm('Yakin ingin keluar?')">🚪 Keluar</a>
+      <a href="index.php" target="_blank">&#127760; Lihat Website</a>
+      <a href="?logout=1" onclick="return confirm('Yakin ingin keluar?')">&#128682; Keluar</a>
     </nav>
   </aside>
 
   <div class="admin-main">
     <!-- TOP BAR -->
     <div class="admin-topbar">
-      <h4>Dashboard Admin – Desa <?= e($desa['nama']) ?></h4>
+      <h4>Dashboard Admin &mdash; Desa <?= e($desa['nama']) ?></h4>
       <div class="admin-topbar-right">
-        <a href="index.php" target="_blank" style="font-size:.82rem;color:var(--primary);">🌐 Lihat Website</a>
+        <a href="index.php" target="_blank" style="font-size:.82rem;color:var(--primary);">&#127760; Lihat Website</a>
         <div class="admin-avatar"><?= strtoupper(substr($adminNama,0,1)) ?></div>
         <div><div style="font-size:.85rem;font-weight:600;"><?= e($adminNama) ?></div><div style="font-size:.72rem;color:var(--text-light);"><?= e($_SESSION['admin_username']) ?></div></div>
-        <a href="?logout=1" onclick="return confirm('Yakin keluar?')" style="color:var(--accent);font-size:.82rem;">🚪 Keluar</a>
+        <a href="?logout=1" onclick="return confirm('Yakin keluar?')" style="color:var(--accent);font-size:.82rem;">&#128682; Keluar</a>
       </div>
     </div>
 
@@ -113,43 +145,43 @@ $pengumumanData = $pdo->prepare("SELECT * FROM pengumuman  WHERE desa_id=? ORDER
 
       <!-- DASHBOARD -->
       <div id="panel-dashboard" class="admin-panel active animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">🏠 Selamat Datang, <?= e($adminNama) ?>!</h3>
+        <h3 style="margin-bottom:1.25rem;">&#127968; Selamat Datang, <?= e($adminNama) ?>!</h3>
         <div class="admin-stats">
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#EEF3FA">👥</div><div class="admin-stat-info"><h5>Total Penduduk</h5><div class="val"><?= fmtNum($totalPenduduk) ?></div></div></div>
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FFF8EE">📈</div><div class="admin-stat-info"><h5>Infografis</h5><div class="val"><?= $totalInfografis ?></div></div></div>
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F0FFF4">📢</div><div class="admin-stat-info"><h5>Pengumuman Aktif</h5><div class="val"><?= $totalPengumuman ?></div></div></div>
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F5F0FF">📋</div><div class="admin-stat-info"><h5>Tabel Data Desa</h5><div class="val"><?= $totalDataTabel ?></div></div></div>
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FFF0F8">📷</div><div class="admin-stat-info"><h5>Foto Desa</h5><div class="val"><?= $totalFoto ?></div></div></div>
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#EEF3FA">&#128101;</div><div class="admin-stat-info"><h5>Total Penduduk</h5><div class="val"><?= fmtNum($totalPenduduk) ?></div></div></div>
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FFF8EE">&#128200;</div><div class="admin-stat-info"><h5>Infografis</h5><div class="val"><?= $totalInfografis ?></div></div></div>
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F0FFF4">&#128226;</div><div class="admin-stat-info"><h5>Pengumuman Aktif</h5><div class="val"><?= $totalPengumuman ?></div></div></div>
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F5F0FF">&#128203;</div><div class="admin-stat-info"><h5>Tabel Data Desa</h5><div class="val"><?= $totalDataTabel ?></div></div></div>
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FFF0F8">&#128247;</div><div class="admin-stat-info"><h5>Foto Desa</h5><div class="val"><?= $totalFoto ?></div></div></div>
         </div>
         <div class="admin-stats" style="margin-bottom:1.75rem;">
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#E8F5E9">📝</div><div class="admin-stat-info"><h5>Kuesioner <?= date('Y') ?></h5><div class="val"><?php
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#E8F5E9">&#128221;</div><div class="admin-stat-info"><h5>Kuesioner <?= date('Y') ?></h5><div class="val"><?php
 $cekKues = $pdo->prepare("SELECT status FROM kuesioner WHERE desa_id=? AND tahun=? LIMIT 1");
 $cekKues->execute([$desa['id'], date('Y')]);
 $kuesStatus = $cekKues->fetchColumn();
-if ($kuesStatus === 'selesai') echo '<span style="color:#059669;font-size:.9rem;">✅ Selesai</span>';
-elseif ($kuesStatus === 'draft') echo '<span style="color:#D97706;font-size:.9rem;">✏️ Draft</span>';
+if ($kuesStatus === 'selesai') echo '<span style="color:#059669;font-size:.9rem;">&#166; Selesai</span>';
+elseif ($kuesStatus === 'draft') echo '<span style="color:#D97706;font-size:.9rem;"> Draft</span>';
 else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
 ?></div></div></div>
         </div><!-- /admin-stats kuesioner -->
         <div class="card">
-          <div class="card-header">📋 Aksi Cepat</div>
+          <div class="card-header">&#128203; Aksi Cepat</div>
           <div class="card-body" style="display:flex;gap:1rem;flex-wrap:wrap;">
-            <button class="btn" onclick="showPanel('penduduk',null)">👥 Kelola Penduduk</button>
-            <button class="btn btn-outline" onclick="showPanel('infografis',null)">📈 Tambah Infografis</button>
-            <button class="btn btn-outline" onclick="showPanel('pengumuman',null)">📢 Tambah Pengumuman</button>
-            <button class="btn btn-outline" onclick="showPanel('foto',null)">📷 Upload Foto</button>
-            <button class="btn btn-outline" onclick="showPanel('kuesioner',null)">📝 Isi Kuesioner</button>
-            <a href="data.php" class="btn btn-outline" target="_blank">📊 Lihat Data Publik</a>
+            <button class="btn" onclick="showPanel('penduduk',null)">&#128101; Kelola Penduduk</button>
+            <button class="btn btn-outline" onclick="showPanel('infografis',null)">&#128200; Tambah Infografis</button>
+            <button class="btn btn-outline" onclick="showPanel('pengumuman',null)">&#128226; Tambah Pengumuman</button>
+            <button class="btn btn-outline" onclick="showPanel('foto',null)">&#128247; Upload Foto</button>
+            <button class="btn btn-outline" onclick="showPanel('kuesioner',null)">&#128221; Isi Kuesioner</button>
+            <a href="data.php" class="btn btn-outline" target="_blank">&#128202; Lihat Data Publik</a>
           </div>
         </div>
       </div>
 
       <!-- PENDUDUK -->
       <div id="panel-penduduk" class="admin-panel animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">👥 Kelola Data Penduduk</h3>
+        <h3 style="margin-bottom:1.25rem;">&#128101; Kelola Data Penduduk</h3>
         <div id="msg-penduduk" class="success-msg"></div>
         <div class="card mb-3">
-          <div class="card-header">➕ Tambah Data Penduduk</div>
+          <div class="card-header">&#162; Tambah Data Penduduk</div>
           <div class="card-body">
             <form id="formPenduduk">
               <input type="hidden" name="desa_id" value="<?= (int)$desa['id'] ?>"/>
@@ -159,12 +191,12 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                 <div class="form-group"><label class="form-label">Laki-laki</label><input type="number" name="laki_laki" class="form-input" min="0" placeholder="0" required/></div>
                 <div class="form-group"><label class="form-label">Perempuan</label><input type="number" name="perempuan" class="form-input" min="0" placeholder="0" required/></div>
               </div>
-              <button type="submit" class="btn mt-3">➕ Tambah Data</button>
+              <button type="submit" class="btn mt-3">&#162; Tambah Data</button>
             </form>
           </div>
         </div>
         <div class="card">
-          <div class="card-header">📋 Daftar Data Penduduk</div>
+          <div class="card-header">&#128203; Daftar Data Penduduk</div>
           <div class="table-wrapper">
             <table id="tablePenduduk">
               <thead><tr><th>No</th><th>RT</th><th>RW</th><th>Laki-laki</th><th>Perempuan</th><th>Total</th><th>Aksi</th></tr></thead>
@@ -184,10 +216,10 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
 
       <!-- INFOGRAFIS -->
       <div id="panel-infografis" class="admin-panel animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">📈 Kelola Infografis</h3>
+        <h3 style="margin-bottom:1.25rem;">&#128200; Kelola Infografis</h3>
         <div id="msg-infografis" class="success-msg"></div>
         <div class="card mb-3">
-          <div class="card-header">➕ Tambah Infografis Baru</div>
+          <div class="card-header">&#162; Tambah Infografis Baru</div>
           <div class="card-body">
             <form id="formInfografis">
               <div class="form-grid">
@@ -199,7 +231,7 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                     <option>Kesehatan</option><option>Infrastruktur</option><option>Pertanian</option><option>Sosial</option>
                   </select>
                 </div>
-                <div class="form-group"><label class="form-label">Emoji / Ikon</label><input name="emoji" class="form-input" placeholder="📊" maxlength="5"/></div>
+                <div class="form-group"><label class="form-label">Emoji / Ikon</label><input name="emoji" class="form-input" placeholder="&#128200;" maxlength="5"/></div>
                 <div class="form-group"><label class="form-label">Warna BG</label>
                   <select name="warna_bg" class="form-input">
                     <option value="#EEF3FA">Biru Muda</option><option value="#FFF8EE">Oranye Muda</option>
@@ -208,12 +240,12 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                 </div>
               </div>
               <div class="form-group mt-2"><label class="form-label">Deskripsi Singkat</label><textarea name="deskripsi" class="form-input" rows="3" placeholder="Deskripsi singkat infografis ini..."></textarea></div>
-              <button type="submit" class="btn mt-3">➕ Tambah Infografis</button>
+              <button type="submit" class="btn mt-3">&#162; Tambah Infografis</button>
             </form>
           </div>
         </div>
         <div class="card">
-          <div class="card-header flex-between"><span>📋 Daftar Infografis</span><a href="infografis.php" target="_blank" class="btn btn-outline btn-sm">Lihat Publik →</a></div>
+          <div class="card-header flex-between"><span>&#128203; Daftar Infografis</span><a href="infografis.php" target="_blank" class="btn btn-outline btn-sm">Lihat Publik &#10145;</a></div>
           <div class="table-wrapper">
             <table id="tableInfografis">
               <thead><tr><th>Ikon</th><th>Judul</th><th>Kategori</th><th>Deskripsi</th><th>Aksi</th></tr></thead>
@@ -235,21 +267,21 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
 
       <!-- PENGUMUMAN -->
       <div id="panel-pengumuman" class="admin-panel animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">📢 Kelola Pengumuman</h3>
+        <h3 style="margin-bottom:1.25rem;">&#128226; Kelola Pengumuman</h3>
         <div id="msg-pengumuman" class="success-msg"></div>
         <div class="card mb-3">
-          <div class="card-header">➕ Tambah Pengumuman</div>
+          <div class="card-header">&#162; Tambah Pengumuman</div>
           <div class="card-body">
             <form id="formPengumuman">
               <div class="form-group mb-3"><label class="form-label">Judul Pengumuman</label><input name="judul" class="form-input" placeholder="Judul pengumuman" required/></div>
               <div class="form-group mb-3"><label class="form-label">Tanggal</label><input type="date" name="tanggal" class="form-input" value="<?= date('Y-m-d') ?>" required/></div>
               <div class="form-group mb-3"><label class="form-label">Isi Pengumuman</label><textarea name="isi" class="form-input" rows="4" placeholder="Isi pengumuman..."></textarea></div>
-              <button type="submit" class="btn">📢 Tambah Pengumuman</button>
+              <button type="submit" class="btn">&#128226; Tambah Pengumuman</button>
             </form>
           </div>
         </div>
         <div class="card">
-          <div class="card-header">📋 Daftar Pengumuman</div>
+          <div class="card-header">&#128203; Daftar Pengumuman</div>
           <div class="table-wrapper">
             <table id="tablePengumuman">
               <thead><tr><th>Judul</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -270,12 +302,12 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
 
       <!-- DATA DESA (Table Builder) -->
       <div id="panel-datadesa" class="admin-panel animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">📋 Kelola Data Desa</h3>
+        <h3 style="margin-bottom:1.25rem;">&#128203; Kelola Data Desa</h3>
         <div id="msg-datadesa" class="success-msg"></div>
 
         <!-- FORM TAMBAH -->
         <div class="card mb-3">
-          <div class="card-header">➕ Tambah Tabel Data Baru</div>
+          <div class="card-header">&#162; Tambah Tabel Data Baru</div>
           <div class="card-body">
             <form id="formDataDesa" onsubmit="submitDataDesa(event)">
               <input type="hidden" name="desa_id" value="<?= (int)$desa['id'] ?>"/>
@@ -311,11 +343,11 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                       <tr id="builderHeader">
                         <th style="background:var(--bg-section);padding:.5rem;border:1px solid var(--border);font-size:.8rem;">
                           <input class="form-input col-header" placeholder="Kolom 1" style="min-width:100px;padding:.3rem .5rem;font-size:.8rem;"/>
-                          <button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">✕</button>
+                          <button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">&#162;</button>
                         </th>
                         <th style="background:var(--bg-section);padding:.5rem;border:1px solid var(--border);font-size:.8rem;">
                           <input class="form-input col-header" placeholder="Kolom 2" style="min-width:100px;padding:.3rem .5rem;font-size:.8rem;"/>
-                          <button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">✕</button>
+                          <button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">&#162;</button>
                         </th>
                         <th style="background:var(--primary);color:#fff;padding:.5rem .4rem;border:1px solid var(--border);width:40px;text-align:center;font-size:.75rem;">Hapus</th>
                       </tr>
@@ -324,13 +356,13 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                       <tr class="builder-row">
                         <td style="padding:.35rem;border:1px solid var(--border);"><input class="form-input row-cell" placeholder="-" style="padding:.3rem .5rem;font-size:.85rem;min-width:100px;"/></td>
                         <td style="padding:.35rem;border:1px solid var(--border);"><input class="form-input row-cell" placeholder="-" style="padding:.3rem .5rem;font-size:.85rem;min-width:100px;"/></td>
-                        <td style="padding:.35rem;border:1px solid var(--border);text-align:center;"><button type="button" onclick="builderRemoveRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;">✕</button></td>
+                        <td style="padding:.35rem;border:1px solid var(--border);text-align:center;"><button type="button" onclick="builderRemoveRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;">&#162;</button></td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-              <button type="submit" class="btn mt-3">💾 Simpan Tabel</button>
+              <button type="submit" class="btn mt-3">&#128190; Simpan Tabel</button>
             </form>
           </div>
         </div>
@@ -338,8 +370,8 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
         <!-- DAFTAR TABEL YANG ADA -->
         <div class="card">
           <div class="card-header flex-between">
-            <span>📊 Daftar Tabel Data Desa</span>
-            <a href="data.php" target="_blank" class="btn btn-outline btn-sm">Lihat Publik →</a>
+            <span>&#128202; Daftar Tabel Data Desa</span>
+            <a href="data.php" target="_blank" class="btn btn-outline btn-sm">Lihat Publik &#10145;</a>
           </div>
           <div class="table-wrapper"><table id="tableDataDesa">
             <thead><tr><th>No</th><th>Kategori</th><th>Judul</th><th>Tanggal</th><th>Aksi</th></tr></thead>
@@ -362,12 +394,12 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
 
       <!-- FOTO DESA -->
       <div id="panel-foto" class="admin-panel animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">📷 Kelola Foto Desa</h3>
+        <h3 style="margin-bottom:1.25rem;">&#128247; Kelola Foto Desa</h3>
         <div id="msg-foto" class="success-msg"></div>
 
         <!-- Upload Form -->
         <div class="card mb-3">
-          <div class="card-header">⬆️ Upload Foto Baru</div>
+          <div class="card-header">&#160; Upload Foto Baru</div>
           <div class="card-body">
             <form id="formFoto" enctype="multipart/form-data">
               <input type="hidden" name="desa_id" value="<?= (int)$desa['id'] ?>"/>
@@ -385,7 +417,7 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
               <div id="fotoPreviewWrap" style="display:none;margin-top:.75rem;">
                 <img id="fotoPreview" src="" alt="Preview" style="max-height:200px;border-radius:8px;border:1px solid var(--border);"/>
               </div>
-              <button type="submit" class="btn mt-3">📷 Upload Foto</button>
+              <button type="submit" class="btn mt-3">&#128247; Upload Foto</button>
             </form>
           </div>
         </div>
@@ -393,8 +425,8 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
         <!-- Daftar Foto -->
         <div class="card">
           <div class="card-header flex-between">
-            <span>🖼️ Daftar Foto (<?= $totalFoto ?>) — geser untuk melihat semua</span>
-            <a href="index.php#foto-desa" target="_blank" class="btn btn-outline btn-sm">Lihat Publik →</a>
+            <span>&#128247; Daftar Foto (<?= $totalFoto ?>) &#8212; geser untuk melihat semua</span>
+            <a href="index.php#foto-desa" target="_blank" class="btn btn-outline btn-sm">Lihat Publik &#10145;</a>
           </div>
           <div class="card-body">
             <?php if(empty($fotoData)): ?>
@@ -406,7 +438,7 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                 <img src="../../uploads/foto/<?= e($f['filename']) ?>" alt="<?= e($f['judul']) ?>" style="width:100%;height:150px;object-fit:cover;display:block;"/>
                 <div style="padding:.6rem .75rem;">
                   <div style="font-size:.82rem;font-weight:600;color:var(--text-dark);margin-bottom:.4rem;"><?= e($f['judul'] ?: '(tanpa judul)') ?></div>
-                  <button class="btn btn-danger btn-sm" onclick="hapusFoto(<?= $f['id'] ?>)">🗑️ Hapus</button>
+                  <button class="btn btn-danger btn-sm" onclick="hapusFoto(<?= $f['id'] ?>)">&#128465; Hapus</button>
                 </div>
               </div>
               <?php endforeach; ?>
@@ -417,6 +449,42 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
       </div><!-- /panel-foto -->
 
       <?php include __DIR__ . '/panel_kuesioner.php'; ?>
+
+      <?php
+      // &#9472;&#9472; Panel daftar lingkungan (overview) 
+      if ($jmlDusunAdmin > 0): ?>
+      <div id="panel-lingkungan-list" class="admin-panel animate-fade-in-up">
+        <h3 style="margin-bottom:1.25rem;">&#127960; Kuesioner Dusun / Lingkungan &mdash; Tahun <?= $tahunAdmin ?></h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;">
+          <?php for ($i=1; $i<=$jmlDusunAdmin; $i++):
+            $ls  = $lingStatusAll[$i] ?? null;
+            $nm  = ($ls['nama_lingkungan'] ?? '') ?: 'Lingkungan '.$i;
+            $st  = $ls['status'] ?? 'belum';
+            $bgC = $st==='selesai' ? '#D1FAE5' : ($st==='draft' ? '#FEF9C3' : '#F3F4F6');
+            $bdC = $st==='selesai' ? '#059669' : ($st==='draft' ? '#D97706' : '#9CA3AF');
+            $ico = $st==='selesai' ? '&#166;' : ($st==='draft' ? '' : '&mdash;&#185;');
+            $lbl = $st==='selesai' ? 'Selesai' : ($st==='draft' ? 'Draft' : 'Belum Diisi');
+          ?>
+          <div style="background:<?=$bgC?>;border:2px solid <?=$bdC?>;border-radius:10px;padding:1.25rem;">
+            <div style="font-size:1.5rem;margin-bottom:.5rem;"><?=$ico?></div>
+            <div style="font-weight:700;font-size:.95rem;margin-bottom:.25rem;"><?= htmlspecialchars($nm) ?></div>
+            <div style="font-size:.78rem;color:#555;margin-bottom:1rem;">Status: <strong><?=$lbl?></strong></div>
+            <button class="btn btn-sm" onclick="showPanel('lingkungan-<?=$i?>',null)"
+                    style="background:<?=$bdC?>;color:#fff;border:none;cursor:pointer;padding:.4rem .9rem;border-radius:6px;font-size:.82rem;font-weight:600;">
+               <?= $st==='belum'?'Isi Kuesioner':'Edit Kuesioner' ?>
+            </button>
+          </div>
+          <?php endfor; ?>
+        </div>
+      </div>
+
+      <?php
+      // &#9472;&#9472; Panel kuesioner per lingkungan 
+      for ($i=1; $i<=$jmlDusunAdmin; $i++):
+        $noLingAk = $i;
+        include __DIR__ . '/panel_kuesioner_satu_lingkungan.php';
+      endfor;
+      endif; ?>
 
     </div><!-- /.admin-content -->
   </div><!-- /.admin-main -->
@@ -440,18 +508,21 @@ function showPanel(id, el) {
   return false;
 }
 
-// Auto-restore panel setelah redirect (misal: ?ktahun=)
+// Auto-restore panel setelah redirect
 (function() {
-  // Jika URL memiliki ?ktahun= → aktifkan panel kuesioner
   const urlParams = new URLSearchParams(window.location.search);
-  let panelToShow = urlParams.has('ktahun') ? 'kuesioner' : null;
+  let panelToShow = null;
+  if (urlParams.has('klingkungan')) {
+    panelToShow = 'lingkungan-' + urlParams.get('klingkungan');
+  } else if (urlParams.has('ktahun')) {
+    panelToShow = 'kuesioner';
+  }
   if (!panelToShow) {
     try { panelToShow = sessionStorage.getItem('activePanel'); } catch(e) {}
   }
   if (panelToShow && panelToShow !== 'dashboard') {
     showPanel(panelToShow, null);
   }
-  // Clear setelah dipakai
   try { sessionStorage.removeItem('activePanel'); } catch(e) {}
 })();
 
@@ -462,7 +533,7 @@ function showMsg(id, txt, ok=true) {
   el.style.background = ok ? '#D1FAE5' : '#FEF2F2';
   el.style.color = ok ? '#065F46' : '#B91C1C';
   el.style.borderColor = ok ? '#6EE7B7' : '#FECACA';
-  el.textContent = (ok ? '✅ ' : '⚠️ ') + txt;
+  el.textContent = (ok ? '&#166; ' : ' ') + txt;
   setTimeout(() => { el.style.display = 'none'; }, 4000);
 }
 
@@ -531,7 +602,7 @@ function builderAddCol() {
   const delTh = headerRow.lastElementChild;
   const th = document.createElement('th');
   th.style.cssText = 'background:var(--bg-section);padding:.5rem;border:1px solid var(--border);font-size:.8rem;';
-  th.innerHTML = `<input class="form-input col-header" placeholder="Kolom ${n}" style="min-width:100px;padding:.3rem .5rem;font-size:.8rem;"/><button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">✕</button>`;
+  th.innerHTML = `<input class="form-input col-header" placeholder="Kolom ${n}" style="min-width:100px;padding:.3rem .5rem;font-size:.8rem;"/><button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">&#162;</button>`;
   headerRow.insertBefore(th, delTh);
   document.querySelectorAll('#builderBody .builder-row').forEach(row => {
     const delTd = row.lastElementChild;
@@ -561,7 +632,7 @@ function builderAddRow() {
   for (let i = 0; i < cols; i++) {
     html += '<td style="padding:.35rem;border:1px solid var(--border);"><input class="form-input row-cell" placeholder="-" style="padding:.3rem .5rem;font-size:.85rem;min-width:100px;"/></td>';
   }
-  html += '<td style="padding:.35rem;border:1px solid var(--border);text-align:center;"><button type="button" onclick="builderRemoveRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;">✕</button></td>';
+  html += '<td style="padding:.35rem;border:1px solid var(--border);text-align:center;"><button type="button" onclick="builderRemoveRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;">&#162;</button></td>';
   tr.innerHTML = html;
   tbody.appendChild(tr);
 }
@@ -577,9 +648,9 @@ async function submitDataDesa(e) {
   const desa_id = DESA_ID;
   const kategori = document.getElementById('inputKategori').value;
   const judul    = document.getElementById('inputJudul').value.trim();
-  const headers  = Array.from(document.querySelectorAll('#builderHeader .col-header')).map(i => i.value.trim() || '—');
+  const headers  = Array.from(document.querySelectorAll('#builderHeader .col-header')).map(i => i.value.trim() || '&mdash;');
   const rows     = Array.from(document.querySelectorAll('#builderBody .builder-row')).map(tr =>
-    Array.from(tr.querySelectorAll('.row-cell')).map(i => i.value.trim() || '—')
+    Array.from(tr.querySelectorAll('.row-cell')).map(i => i.value.trim() || '&mdash;')
   );
   if (!kategori || !judul) { showMsg('datadesa','Kategori dan judul wajib diisi',false); return; }
   const res  = await fetch(BASE + '/api/data_tabel.php', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body:JSON.stringify({desa_id,kategori,judul,headers,rows}) });
@@ -612,7 +683,7 @@ document.getElementById('formFoto')?.addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const btn = e.target.querySelector('[type=submit]');
-  btn.disabled = true; btn.textContent = '⏳ Mengupload...';
+  btn.disabled = true; btn.textContent = ' Mengupload...';
   try {
     const res = await fetch(BASE + '/api/foto.php', { method:'POST', credentials:'same-origin', body: fd });
     const data = await res.json();
@@ -621,7 +692,7 @@ document.getElementById('formFoto')?.addEventListener('submit', async e => {
   } catch(err) {
     showMsg('foto', 'Gagal upload: ' + err.message, false);
   } finally {
-    btn.disabled = false; btn.textContent = '📷 Upload Foto';
+    btn.disabled = false; btn.textContent = '&#128247; Upload Foto';
   }
 });
 
@@ -636,3 +707,4 @@ async function hapusFoto(id) {
 
 </body>
 </html>
+

@@ -1,10 +1,10 @@
 <?php
 /**
  * api/kuesioner.php
- * GET    ?desa_id=X&tahun=Y       → data kuesioner (1 record + semua nilai)
- * GET    ?rekap=1&tahun=Y         → rekap semua desa (jumlah angka, untuk kecamatan)
+ * GET    ?desa_id=X&tahun=Y       &#8594; data kuesioner (1 record + semua nilai)
+ * GET    ?rekap=1&tahun=Y         &#8594; rekap semua desa (jumlah angka, untuk kecamatan)
  * POST   { desa_id, tahun, nilai:{kode:val,...}, pengisi, jabatan, tanggal, status }
- * DELETE ?desa_id=X&tahun=Y       → hapus kuesioner tahun tertentu
+ * DELETE ?desa_id=X&tahun=Y       &#8594; hapus kuesioner tahun tertentu
  */
 session_start();
 header('Content-Type: application/json');
@@ -21,7 +21,7 @@ function requireAdmin() {
     }
 }
 
-// ──────────────────── GET ────────────────────
+// &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472; GET &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
 if ($method === 'GET') {
 
     // Rekap semua desa per tahun (untuk halaman kecamatan)
@@ -90,7 +90,7 @@ function getTahunList(PDO $pdo, int $desa_id): array {
     return $s->fetchAll();
 }
 
-// ──────────────────── POST ────────────────────
+// &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472; POST &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
 if ($method === 'POST') {
     requireAdmin();
     $data = json_decode(file_get_contents('php://input'), true) ?: $_POST;
@@ -141,7 +141,7 @@ if ($method === 'POST') {
     exit;
 }
 
-// ──────────────────── DELETE ────────────────────
+// &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472; DELETE &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
 if ($method === 'DELETE') {
     requireAdmin();
     $desa_id = intval($_GET['desa_id'] ?? 0);

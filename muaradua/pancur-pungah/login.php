@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="id">
 <head>
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Login Admin – Desa <?= e($desa['nama']) ?></title>
+  <title>Login Admin &#8211; Desa <?= e($desa['nama']) ?></title>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
     body{background:<?= e($desa['color_gradient']) ?>;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;}
@@ -59,39 +59,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </style>
 </head>
 <body>
-  <a href="index.php" class="login-back">← Kembali ke Beranda Desa</a>
+  <a href="index.php" class="login-back">&#8592; Kembali ke Beranda Desa</a>
   <div class="login-card">
-    <div class="login-icon">🔐</div>
+    <div class="login-icon">&#128272;</div>
     <h2>Login Admin Desa</h2>
     <p>Portal pengelolaan data <strong>Desa <?= e($desa['nama']) ?></strong></p>
 
     <?php if ($error): ?>
-    <div class="error-box">⚠️ <?= e($error) ?></div>
+    <div class="error-box">&#9888;&#65039; <?= e($error) ?></div>
     <?php endif; ?>
 
     <form method="POST" action="">
       <div class="form-group">
-        <label class="form-label" for="username">👤 Username Admin</label>
+        <label class="form-label" for="username">&#128100; Username Admin</label>
         <input type="text" id="username" name="username" class="form-input" placeholder="Masukkan username" value="<?= e($_POST['username']??'') ?>" required autocomplete="username"/>
       </div>
       <div class="form-group">
-        <label class="form-label" for="password">🔑 Password</label>
+        <label class="form-label" for="password">&#128273; Password</label>
         <div style="position:relative;">
           <input type="password" id="password" name="password" class="form-input" placeholder="Masukkan password" required autocomplete="current-password" style="padding-right:3rem;"/>
-          <button type="button" onclick="togglePw()" style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;" title="Tampilkan password">👁️</button>
+          <button type="button" onclick="togglePw()" style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;" title="Tampilkan password">&#128065;&#65039;</button>
         </div>
       </div>
-      <button type="submit" class="btn" style="width:100%;justify-content:center;font-size:1rem;padding:.85rem;background:<?= e($desa['color_gradient']) ?>;color:#fff;margin-top:.5rem;">🚀 Masuk ke Dashboard Admin</button>
+      <button type="submit" class="btn" style="width:100%;justify-content:center;font-size:1rem;padding:.85rem;background:<?= e($desa['color_gradient']) ?>;color:#fff;margin-top:.5rem;">&#128640; Masuk ke Dashboard Admin</button>
     </form>
 
     <div class="hint-box">
-      <strong>🔑 Akun Demo:</strong><br/>
+      <strong>&#128273; Akun Demo:</strong><br/>
       Username: <code>admin.<?= e(str_replace('-','',$slug)) ?></code><br/>
       Password: <code><?= e(str_replace('-','',$slug)) ?>123</code><br/>
       <em style="color:var(--text-light);">Setiap desa memiliki akun yang berbeda.</em>
     </div>
   </div>
-  <div class="footer-login">&copy; <?= date('Y') ?> Kecamatan Muaradua · OKU Selatan</div>
+  <div class="footer-login">&copy; <?= date('Y') ?> Kecamatan Muaradua &#183; OKU Selatan</div>
 
   <script>function togglePw(){const i=document.getElementById('password');i.type=i.type==='password'?'text':'password';}</script>
 </body>

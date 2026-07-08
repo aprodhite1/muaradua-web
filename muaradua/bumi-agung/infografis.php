@@ -14,7 +14,7 @@ $infografis = $stmt->fetchAll();
 <html lang="id">
 <head>
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Infografis – Desa <?= e($desa['nama']) ?></title>
+  <title>Infografis &#8211; Desa <?= e($desa['nama']) ?></title>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
     body{background:var(--bg-light);}
@@ -52,7 +52,7 @@ $infografis = $stmt->fetchAll();
   <section class="infografis-hero">
     <div class="container">
       <div class="breadcrumb"><a href="/muaradua-web/">Kecamatan Muaradua</a><span>/</span><a href="index.php">Desa <?= e($desa['nama']) ?></a><span>/</span><span>Infografis</span></div>
-      <h1>📈 Infografis Desa <?= e($desa['nama']) ?></h1>
+      <h1>&#128200; Infografis Desa <?= e($desa['nama']) ?></h1>
       <p>Visualisasi data kependudukan, sosial, dan ekonomi dalam format yang mudah dipahami.</p>
     </div>
   </section>
@@ -61,15 +61,15 @@ $infografis = $stmt->fetchAll();
     <div class="container">
       <div class="filter-tabs">
         <button class="filter-tab active" onclick="filterInf('semua',this)">Semua</button>
-        <button class="filter-tab" onclick="filterInf('kependudukan',this)">👥 Kependudukan</button>
-        <button class="filter-tab" onclick="filterInf('pendidikan',this)">📚 Pendidikan</button>
-        <button class="filter-tab" onclick="filterInf('ekonomi',this)">💼 Ekonomi</button>
-        <button class="filter-tab" onclick="filterInf('kesehatan',this)">🏥 Kesehatan</button>
+        <button class="filter-tab" onclick="filterInf('kependudukan',this)">&#128101; Kependudukan</button>
+        <button class="filter-tab" onclick="filterInf('pendidikan',this)">&#128218; Pendidikan</button>
+        <button class="filter-tab" onclick="filterInf('ekonomi',this)">&#128188; Ekonomi</button>
+        <button class="filter-tab" onclick="filterInf('kesehatan',this)">&#127973; Kesehatan</button>
       </div>
 
       <!-- Infografis dari database -->
       <?php if (!empty($infografis)): ?>
-      <h3 class="mb-3" style="font-size:1.1rem;">📌 Infografis Desa</h3>
+      <h3 class="mb-3" style="font-size:1.1rem;">&#128204; Infografis Desa</h3>
       <div class="inf-grid mb-4" id="infGrid">
         <?php foreach($infografis as $item): ?>
         <div class="inf-card" data-cat="<?= strtolower(e($item['kategori'])) ?>">
@@ -78,7 +78,7 @@ $infografis = $stmt->fetchAll();
             <span class="badge badge-primary mb-1"><?= e($item['kategori']) ?></span>
             <h4><?= e($item['judul']) ?></h4>
             <p><?= e($item['deskripsi']) ?></p>
-            <div style="font-size:.75rem;color:var(--text-light);margin-top:.5rem;">📅 <?= date('d M Y', strtotime($item['created_at'])) ?></div>
+            <div style="font-size:.75rem;color:var(--text-light);margin-top:.5rem;">&#128197; <?= date('d M Y', strtotime($item['created_at'])) ?></div>
           </div>
         </div>
         <?php endforeach; ?>
@@ -86,7 +86,7 @@ $infografis = $stmt->fetchAll();
       <?php endif; ?>
 
       <!-- Infografis Unggulan Statis -->
-      <h3 class="mb-3" style="font-size:1.1rem;">📊 Infografis Unggulan</h3>
+      <h3 class="mb-3" style="font-size:1.1rem;">&#128202; Infografis Unggulan</h3>
       <div class="inf-grid" id="featuredGrid">
         <div class="inf-card" data-cat="kependudukan">
           <div class="inf-visual" style="background:linear-gradient(135deg,#1D4E89,#2E6DB4)">
@@ -102,18 +102,18 @@ $infografis = $stmt->fetchAll();
         </div>
         <div class="inf-card" data-cat="ekonomi">
           <div class="inf-visual" style="background:linear-gradient(135deg,#E8820C,#C96A00)">
-            <div style="font-size:3rem;">💼</div>
+            <div style="font-size:3rem;">&#128188;</div>
             <div class="inf-chart">
-              <div class="inf-bar-label"><span>🌾 Petani</span><span>35%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:35%"></div></div>
-              <div class="inf-bar-label"><span>🏪 Pedagang</span><span>14%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:14%"></div></div>
-              <div class="inf-bar-label"><span>🏢 PNS</span><span>8%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:8%"></div></div>
+              <div class="inf-bar-label"><span>&#127806; Petani</span><span>35%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:35%"></div></div>
+              <div class="inf-bar-label"><span>&#127978; Pedagang</span><span>14%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:14%"></div></div>
+              <div class="inf-bar-label"><span>&#127970; PNS</span><span>8%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:8%"></div></div>
             </div>
           </div>
           <div class="inf-body"><span class="badge badge-accent mb-1">Ekonomi</span><h4>Distribusi Mata Pencaharian</h4><p>Petani mendominasi mata pencaharian warga desa.</p></div>
         </div>
         <div class="inf-card" data-cat="pendidikan">
           <div class="inf-visual" style="background:linear-gradient(135deg,#5E8E33,#79B443)">
-            <div style="font-size:3rem;">📚</div>
+            <div style="font-size:3rem;">&#128218;</div>
             <div class="inf-chart">
               <div class="inf-bar-label"><span>SMA/Sederajat</span><span>38%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:38%"></div></div>
               <div class="inf-bar-label"><span>SMP/Sederajat</span><span>25%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:25%"></div></div>
@@ -124,10 +124,10 @@ $infografis = $stmt->fetchAll();
         </div>
         <div class="inf-card" data-cat="kesehatan">
           <div class="inf-visual" style="background:linear-gradient(135deg,#C0392B,#e74c3c)">
-            <div style="font-size:3rem;">🏥</div>
+            <div style="font-size:3rem;">&#127973;</div>
             <div class="inf-chart">
-              <div class="inf-bar-label"><span>💉 Imunisasi</span><span>91%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:91%"></div></div>
-              <div class="inf-bar-label"><span>👶 Balita Sehat</span><span>95%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:95%"></div></div>
+              <div class="inf-bar-label"><span>&#128137; Imunisasi</span><span>91%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:91%"></div></div>
+              <div class="inf-bar-label"><span>&#128118; Balita Sehat</span><span>95%</span></div><div class="inf-bar"><div class="inf-bar-fill" style="width:95%"></div></div>
             </div>
           </div>
           <div class="inf-body"><span class="badge mb-1" style="background:rgba(192,57,43,.12);color:var(--red)">Kesehatan</span><h4>Indikator Kesehatan Desa</h4><p>Cakupan imunisasi dan kesehatan ibu anak.</p></div>
@@ -141,9 +141,9 @@ $infografis = $stmt->fetchAll();
       <div class="footer-grid">
         <div><div class="footer-logo"><?= e($desa['emoji']) ?></div><h4>Desa <?= e($desa['nama']) ?></h4><p>Kecamatan Muaradua, OKU Selatan</p></div>
         <div><h4>Navigasi</h4><ul><li><a href="index.php">Beranda</a></li><li><a href="data.php">Data Desa</a></li><li><a href="login.php">Admin Login</a></li></ul></div>
-        <div><h4>Kecamatan</h4><ul><li><a href="/muaradua-web/">← Kecamatan Muaradua</a></li></ul></div>
+        <div><h4>Kecamatan</h4><ul><li><a href="/muaradua-web/">&#8592; Kecamatan Muaradua</a></li></ul></div>
       </div>
-      <div class="footer-bottom"><p>&copy; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> · Kecamatan Muaradua</p></div>
+      <div class="footer-bottom"><p>&copy; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p></div>
     </div>
   </footer>
 

@@ -1,8 +1,8 @@
 <?php
 /**
  * api/desa.php
- * GET /api/desa.php             → semua desa
- * GET /api/desa.php?slug=xxx    → detail satu desa
+ * GET /api/desa.php             &#8594; semua desa
+ * GET /api/desa.php?slug=xxx    &#8594; detail satu desa
  */
 
 header('Content-Type: application/json');

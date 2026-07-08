@@ -1,9 +1,9 @@
 <?php
 /**
  * api/pendidikan.php
- * GET ?desa_id=X   — Ambil data pendidikan
- * POST             — Tambah data (admin only)
- * DELETE ?id=X     — Hapus data (admin only)
+ * GET ?desa_id=X   &#8212; Ambil data pendidikan
+ * POST             &#8212; Tambah data (admin only)
+ * DELETE ?id=X     &#8212; Hapus data (admin only)
  */
 require_once '../config/db.php';
 require_once '../config/helpers.php';

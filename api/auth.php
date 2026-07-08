@@ -2,8 +2,8 @@
 /**
  * api/auth.php
  * Handles login & logout admin desa
- * POST { username, password, desa_slug } → JSON response
- * GET  ?action=logout                    → redirect to login
+ * POST { username, password, desa_slug } &#8594; JSON response
+ * GET  ?action=logout                    &#8594; redirect to login
  */
 
 session_start();

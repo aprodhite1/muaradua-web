@@ -40,14 +40,14 @@ $tahunAda = array_filter($rentang, fn($t) => isset($nilaiByTahun[$t]));
 
 // Ikon per bagian
 $ikonBagian = [
-    'I. IDENTITAS DESA'              => '🗺️',
-    'II. PEMERINTAHAN DESA'          => '🏛️',
-    'III. KEPENDUDUKAN'              => '👥',
-    'IV. PENDIDIKAN'                 => '🎓',
-    'V. KESEHATAN'                   => '🏥',
-    'VI. EKONOMI'                    => '💼',
-    'VII. INFRASTRUKTUR'             => '🏗️',
-    'VIII. SOSIAL BUDAYA & POTENSI DESA' => '🌿',
+    'I. IDENTITAS DESA'              => '&#128506;&#65039;',
+    'II. PEMERINTAHAN DESA'          => '&#127963;&#65039;',
+    'III. KEPENDUDUKAN'              => '&#128101;',
+    'IV. PENDIDIKAN'                 => '&#127891;',
+    'V. KESEHATAN'                   => '&#127973;',
+    'VI. EKONOMI'                    => '&#128188;',
+    'VII. INFRASTRUKTUR'             => '&#127959;&#65039;',
+    'VIII. SOSIAL BUDAYA & POTENSI DESA' => '&#127807;',
 ];
 
 // Bagian aktif
@@ -80,9 +80,9 @@ function deltaIcon($a, $b) {
     if ($a === null || $b === null) return '';
     if (is_numeric($a) && is_numeric($b)) {
         $d = (float)$b - (float)$a;
-        if ($d > 0) return '↑';
-        if ($d < 0) return '↓';
-        return '→';
+        if ($d > 0) return '&#8593;';
+        if ($d < 0) return '&#8595;';
+        return '&#8594;';
     }
     return '';
 }
@@ -92,8 +92,8 @@ function deltaIcon($a, $b) {
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Perbandingan <?= $tahunMin ?>–<?= $tahunMax ?> – Desa <?= e($desa['nama']) ?></title>
-  <meta name="description" content="Perbandingan data kuesioner desa <?= e($desa['nama']) ?> tahun <?= $tahunMin ?>–<?= $tahunMax ?>"/>
+  <title>Perbandingan <?= $tahunMin ?>&#8211;<?= $tahunMax ?> &#8211; Desa <?= e($desa['nama']) ?></title>
+  <meta name="description" content="Perbandingan data kuesioner desa <?= e($desa['nama']) ?> tahun <?= $tahunMin ?>&#8211;<?= $tahunMax ?>"/>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
     body { background:#F4F7FB; }
@@ -200,7 +200,7 @@ function deltaIcon($a, $b) {
     .trend-down { color:#DC2626; font-weight:700; }
     .trend-flat { color:#6B7280; }
 
-    /* Year badge — available vs missing */
+    /* Year badge &#8212; available vs missing */
     .year-badge {
       display:inline-block; padding:.15rem .5rem; border-radius:20px;
       font-size:.72rem; font-weight:700; margin-bottom:.25rem;
@@ -237,19 +237,19 @@ function deltaIcon($a, $b) {
 <section class="pb-hero">
   <div class="container">
     <div class="animate-fade-in-up">
-      <div class="eyebrow" style="color:rgba(255,255,255,.7);margin-bottom:.4rem;">📊 Perbandingan Multi-Tahun</div>
+      <div class="eyebrow" style="color:rgba(255,255,255,.7);margin-bottom:.4rem;">&#128202; Perbandingan Multi-Tahun</div>
       <h1><?= e($desa['emoji']) ?> Desa <?= e($desa['nama']) ?></h1>
-      <p>Perbandingan data kuesioner desa dalam satu tabel · Tahun <?= $tahunMin ?>–<?= $tahunMax ?></p>
+      <p>Perbandingan data kuesioner desa dalam satu tabel &#183; Tahun <?= $tahunMin ?>&#8211;<?= $tahunMax ?></p>
 
       <!-- FORM RENTANG TAHUN -->
       <form method="get" class="pb-form">
         <label>Rentang Tahun:</label>
         <input type="number" name="dari"   value="<?= $tahunMin ?>" min="2015" max="2099" placeholder="2021"/>
-        <span style="color:#fff;">–</span>
+        <span style="color:#fff;">&#8211;</span>
         <input type="number" name="sampai" value="<?= $tahunMax ?>" min="2015" max="2099" placeholder="2025"/>
         <input type="hidden" name="bagian" value="<?= htmlspecialchars($bagianQ) ?>"/>
         <button type="submit" class="pb-submit">Tampilkan</button>
-        <a href="kuesioner.php" style="color:rgba(255,255,255,.7);font-size:.82rem;margin-left:.5rem;">← Per Tahun</a>
+        <a href="kuesioner.php" style="color:rgba(255,255,255,.7);font-size:.82rem;margin-left:.5rem;">&#8592; Per Tahun</a>
       </form>
     </div>
   </div>
@@ -271,7 +271,7 @@ function deltaIcon($a, $b) {
       <div class="year-lbl">Tahun</div>
       <div style="font-size:1.1rem;font-weight:800;color:#111;"><?= $thn ?></div>
       <div class="year-status" style="color:<?= $ada ? '#059669' : '#F59E0B' ?>">
-        <?= $ada ? '✅ Ada' : '⚠️ Kosong' ?>
+        <?= $ada ? '&#9989; Ada' : '&#9888;&#65039; Kosong' ?>
       </div>
     </div>
     <?php endforeach; ?>
@@ -279,10 +279,10 @@ function deltaIcon($a, $b) {
 
   <?php if (empty($tahunAda)): ?>
   <div class="pb-nodata">
-    <div class="pb-nodata-icon">📋</div>
+    <div class="pb-nodata-icon">&#128203;</div>
     <h3>Belum Ada Data</h3>
-    <p style="color:#888;">Tidak ada data kuesioner selesai untuk rentang tahun <?= $tahunMin ?>–<?= $tahunMax ?>.</p>
-    <a href="kuesioner.php" class="btn btn-outline" style="margin-top:1rem;">← Lihat Per Tahun</a>
+    <p style="color:#888;">Tidak ada data kuesioner selesai untuk rentang tahun <?= $tahunMin ?>&#8211;<?= $tahunMax ?>.</p>
+    <a href="kuesioner.php" class="btn btn-outline" style="margin-top:1rem;">&#8592; Lihat Per Tahun</a>
   </div>
   <?php else: ?>
 
@@ -291,9 +291,9 @@ function deltaIcon($a, $b) {
 
     <!-- SIDEBAR KATEGORI -->
     <div class="pb-sidebar">
-      <div class="pb-sidebar-head">📂 Kategori</div>
+      <div class="pb-sidebar-head">&#128194; Kategori</div>
       <?php foreach ($soal as $bg => $perList):
-        $ikon = $ikonBagian[$bg] ?? '📄';
+        $ikon = $ikonBagian[$bg] ?? '&#128196;';
         $url  = '?dari='.$tahunMin.'&sampai='.$tahunMax.'&bagian='.urlencode($bg);
       ?>
       <a href="<?= $url ?>" class="pb-nav-item <?= $bg===$bagianQ?'active':'' ?>">
@@ -306,7 +306,7 @@ function deltaIcon($a, $b) {
     <!-- CONTENT -->
     <div>
       <?php
-      $ikon = $ikonBagian[$bagianQ] ?? '📄';
+      $ikon = $ikonBagian[$bagianQ] ?? '&#128196;';
       $kolTahun = array_values($tahunAda);
       ?>
       <div class="pb-card animate-fade-in-up">
@@ -358,7 +358,7 @@ function deltaIcon($a, $b) {
                   $tampil = fmtVal($raw, $tipe, $p['label']);
                   $cls = $tampil ? ($isRp ? 'val-rp' : ($isNum ? 'val-num' : 'val-text')) : 'val-empty';
                 ?>
-                <td class="<?= $cls ?>"><?= $tampil ?? '<span class="val-empty">—</span>' ?></td>
+                <td class="<?= $cls ?>"><?= $tampil ?? '<span class="val-empty">&#8212;</span>' ?></td>
                 <?php endforeach; ?>
                 <?php if (count($kolTahun) >= 2):
                   $tc  = deltaClass($firstVal, $lastVal);
@@ -394,10 +394,10 @@ function deltaIcon($a, $b) {
       ?>
       <div class="pb-nav-arrows">
         <?php if ($prev): ?>
-        <a href="<?= $qBase.urlencode($prev) ?>" class="btn btn-outline" style="font-size:.85rem;">← <?= htmlspecialchars($prev) ?></a>
+        <a href="<?= $qBase.urlencode($prev) ?>" class="btn btn-outline" style="font-size:.85rem;">&#8592; <?= htmlspecialchars($prev) ?></a>
         <?php else: ?><span></span><?php endif; ?>
         <?php if ($next): ?>
-        <a href="<?= $qBase.urlencode($next) ?>" class="btn btn-outline" style="font-size:.85rem;"><?= htmlspecialchars($next) ?> →</a>
+        <a href="<?= $qBase.urlencode($next) ?>" class="btn btn-outline" style="font-size:.85rem;"><?= htmlspecialchars($next) ?> &#8594;</a>
         <?php endif; ?>
       </div>
 
@@ -427,10 +427,10 @@ function deltaIcon($a, $b) {
       </div>
       <div>
         <h4>Kecamatan</h4>
-        <ul><li><a href="/muaradua-web/">← Kecamatan Muaradua</a></li></ul>
+        <ul><li><a href="/muaradua-web/">&#8592; Kecamatan Muaradua</a></li></ul>
       </div>
     </div>
-    <div class="footer-bottom"><p>© <?= date('Y') ?> Desa <?= e($desa['nama']) ?> · Kecamatan Muaradua</p></div>
+    <div class="footer-bottom"><p>&#169; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p></div>
   </div>
 </footer>
 

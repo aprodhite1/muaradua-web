@@ -1,9 +1,9 @@
 <?php
 /**
  * api/pengumuman.php
- * GET    ?desa_id=X  → daftar pengumuman aktif
- * POST   { judul, isi, tanggal } → tambah (admin)
- * DELETE ?id=X       → hapus (admin)
+ * GET    ?desa_id=X  &#8594; daftar pengumuman aktif
+ * POST   { judul, isi, tanggal } &#8594; tambah (admin)
+ * DELETE ?id=X       &#8594; hapus (admin)
  */
 session_start();
 header('Content-Type: application/json');
