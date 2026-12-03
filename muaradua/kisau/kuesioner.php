@@ -216,24 +216,11 @@ $base = desaBaseUrl($slug);
 <?php $currentPage = 'kuesioner'; require '_navbar.php'; ?>
 
 
-<!-- HERO -->
-<section class="kq-hero">
-  <div class="container">
-    <div class="kq-hero-inner animate-fade-in-up">
-      <div class="kq-hero-icon"><?= e($desa['emoji']) ?></div>
-      <div>
-        <div class="eyebrow" style="color:rgba(255,255,255,.7);margin-bottom:.4rem;">&#128203; Profil & Potensi Kelurahan</div>
-        <h1>Kelurahan <?= e($desa['nama']) ?></h1>
-        <p>Data potensi dan kondisi kelurahan tahun <?= $tahunQ ?> &#183; Kecamatan Muaradua, OKU Selatan</p>
-      </div>
-    </div>
-  </div>
-  <div class="kq-hero-wave">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 60" preserveAspectRatio="none">
-      <path fill="#F4F7FB" d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z"/>
-    </svg>
-  </div>
-</section>
+<?php pageHero([
+  'crumb' => 'Profil Kelurahan',
+  'title' => 'Profil dan potensi Kelurahan ' . $desa['nama'],
+  'lead'  => 'Hasil pendataan potensi dan kondisi kelurahan tahun ' . $tahunQ . '.',
+]); ?>
 
 <div class="container">
 
@@ -260,13 +247,10 @@ $base = desaBaseUrl($slug);
       <span class="kq-badge-selesai">&#9989; Data Final</span>
       <div style="margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
         <a href="../../api/download_kuesioner.php?desa_id=<?=(int)$desa['id']?>&tahun=<?=$tahunQ?>&format=excel"
-           class="btn btn-sm" style="background:#16a34a;color:#fff;border:none;padding:.35rem .8rem;border-radius:6px;font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
-           title="Download Excel (CSV)">&#128190; Download Excel</a>
+           class="doc-btn doc-btn--excel" title="Unduh sebagai Excel (CSV)">Unduh Excel</a>
         <a href="../../api/download_kuesioner.php?desa_id=<?=(int)$desa['id']?>&tahun=<?=$tahunQ?>&format=pdf"
-           target="_blank"
-           class="btn btn-sm" style="background:#dc2626;color:#fff;border:none;padding:.35rem .8rem;border-radius:6px;font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
-           title="Download PDF / Cetak">&#128196; Download PDF</a>
-        <a href="../../rekap-kuesioner.php?tahun=<?=$tahunQ?>" style="font-size:.8rem;color:#1a5276;margin-left:.5rem;">&#128202; Rekap Kecamatan &#8594;</a>
+           target="_blank" class="doc-btn doc-btn--pdf" title="Buka versi cetak / PDF">Unduh PDF</a>
+        <a href="../../rekap-kuesioner.php?tahun=<?=$tahunQ?>" class="doc-link">Rekap kecamatan</a>
       </div>
     </div>
 
@@ -413,41 +397,6 @@ $base = desaBaseUrl($slug);
 
 </div><!-- /.container -->
 
-<!-- FOOTER -->
-<footer class="footer" style="margin-top:3rem;">
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-logo"><?= e($desa['emoji']) ?></div>
-        <h4>Desa <?= e($desa['nama']) ?></h4>
-        <p>Kecamatan Muaradua, Kabupaten OKU Selatan, Sumatera Selatan</p>
-      </div>
-      <div>
-        <h4>Navigasi</h4>
-        <ul>
-          <li><a href="index.php">Beranda</a></li>
-          <li><a href="data.php">Data Desa</a></li>
-          <li><a href="infografis.php">Infografis</a></li>
-          <li><a href="kuesioner.php">Profil Desa</a></li>
-          <li><a href="login.php">Admin Login</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Kecamatan</h4>
-        <ul>
-          <li><a href="/muaradua-web/">&#8592; Kecamatan Muaradua</a></li>
-          <li><a href="/muaradua-web/rekap-kuesioner.php">Rekap Kuesioner</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom"><p>&#169; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p></div>
-  </div>
-</footer>
-
-<script>
-document.getElementById('hamburgerBtn').addEventListener('click', function(){
-  document.getElementById('villageNav').classList.toggle('open');
-});
-</script>
+<?php require '_footer.php'; ?>
 </body>
 </html>

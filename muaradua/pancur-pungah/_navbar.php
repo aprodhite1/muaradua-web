@@ -1,145 +1,107 @@
 <?php
 /**
- * _navbar.php &#8212; Navbar terpusat untuk semua halaman publik desa.
- * Variabel yang dibutuhkan: $desa (array), $currentPage (string: 'beranda'|'data'|'infografis'|'kuesioner')
- * Di-include setelah $desa tersedia.
+ * _navbar.php — Header bersama untuk semua halaman publik kelurahan.
+ *
+ * Butuh: $desa (array dari getDesaBySlug), $currentPage (opsional):
+ *   'beranda' | 'data' | 'infografis' | 'kuesioner' | 'lingkungan' | 'berita' | 'admin'
+ *
+ * Juga menyediakan fungsi pageHero() untuk hero yang seragam di setiap halaman.
+ * File ini identik di semua folder kelurahan; ubah di satu tempat lalu salin.
  */
 $_navPage = $currentPage ?? '';
-$_heroBg  = !empty($desa['foto_background']) ? '../../uploads/background/' . $desa['foto_background'] : '../../css/desa_header.jpg';
+if ($_navPage === 'berita') $_navPage = 'beranda';
+
+$_heroBg = !empty($desa['foto_background'])
+    ? '../../uploads/background/' . $desa['foto_background']
+    : '../../css/desa_header.jpg';
+
+$_navItems = [
+    'beranda'    => ['index.php',                'Beranda'],
+    'data'       => ['data.php',                 'Data'],
+    'infografis' => ['infografis.php',           'Infografis'],
+    'kuesioner'  => ['kuesioner.php',            'Profil Kelurahan'],
+    'lingkungan' => ['kuesioner-lingkungan.php', 'Data Lingkungan'],
+];
+
+if (!function_exists('pageHero')) {
+    /**
+     * Cetak hero halaman.
+     *   title   : judul utama (wajib)
+     *   lead    : satu kalimat penjelas
+     *   crumb   : nama halaman untuk breadcrumb (null = beranda kelurahan)
+     *   size    : 'page' (default) atau 'home'
+     *   mark    : emoji/logo besar, hanya untuk size 'home'
+     *   actions : HTML tombol/form di bawah judul
+     */
+    function pageHero(array $o): void {
+        global $desa, $_heroBg;
+        $size  = $o['size'] ?? 'page';
+        $crumb = $o['crumb'] ?? null;
+        ?>
+<section class="page-hero page-hero--<?= e($size) ?>" style="background-image:url('<?= e($_heroBg) ?>')">
+  <div class="container page-hero-inner">
+    <nav class="page-hero-crumbs" aria-label="Breadcrumb">
+      <a href="../../index.php">Kecamatan Muaradua</a>
+      <span aria-hidden="true">/</span>
+      <?php if ($crumb): ?>
+        <a href="index.php">Kelurahan <?= e($desa['nama']) ?></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><?= e($crumb) ?></span>
+      <?php else: ?>
+        <span aria-current="page">Kelurahan <?= e($desa['nama']) ?></span>
+      <?php endif; ?>
+    </nav>
+    <?php if ($size === 'home' && !empty($o['mark'])): ?>
+      <div class="page-hero-mark" aria-hidden="true"><?= e($o['mark']) ?></div>
+    <?php endif; ?>
+    <h1><?= e($o['title']) ?></h1>
+    <?php if (!empty($o['lead'])): ?><p class="page-hero-lead"><?= e($o['lead']) ?></p><?php endif; ?>
+    <?php if (!empty($o['actions'])): ?><div class="page-hero-actions"><?= $o['actions'] ?></div><?php endif; ?>
+  </div>
+  <svg class="page-hero-terrace" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path class="terrace-back"  d="M0,30 C140,22 240,10 380,12 S600,30 720,24 S940,6 1080,8 S1300,22 1440,14 L1440,80 L0,80 Z"/>
+    <path class="terrace-front" d="M0,50 C120,42 200,32 320,32 S520,46 640,42 S860,24 980,26 S1220,42 1440,32 L1440,80 L0,80 Z"/>
+  </svg>
+</section>
+        <?php
+    }
+}
 ?>
-<style>
-  /* Dynamically set background image from admin settings */
-  body .village-hero,
-  body .data-hero,
-  body .infografis-hero,
-  body .kq-hero,
-  body .kc-hero,
-  body .berita-hero {
-    background-image: url('<?= e($_heroBg) ?>') !important;
-    background-position: center center !important;
-    background-size: cover !important;
-    background-repeat: no-repeat !important;
-    color: #ffffff !important;
-  }
-
-  /* Force pure white font color and text shadow for crisp readability on all hero banners */
-  body .village-hero .container,
-  body .data-hero .container,
-  body .infografis-hero .container,
-  body .kq-hero .container,
-  body .kc-hero .container,
-  body .berita-hero .container,
-  body .village-hero-inner,
-  body .village-hero-text,
-  body .village-hero-icon,
-  body .kq-hero-inner {
-    position: relative !important;
-    z-index: 10 !important;
-  }
-
-  body .village-hero *,
-  body .data-hero *,
-  body .infografis-hero *,
-  body .kq-hero *,
-  body .kc-hero *,
-  body .berita-hero * {
-    color: #ffffff !important;
-    opacity: 1 !important;
-  }
-
-  body .village-hero h1,
-  body .data-hero h1,
-  body .infografis-hero h1,
-  body .kq-hero h1,
-  body .kc-hero h1,
-  body .berita-hero h1,
-  body .village-hero p,
-  body .data-hero p,
-  body .infografis-hero p,
-  body .kq-hero p,
-  body .kc-hero p,
-  body .berita-hero p,
-  body .village-hero .eyebrow,
-  body .data-hero .eyebrow,
-  body .infografis-hero .eyebrow,
-  body .kq-hero .eyebrow,
-  body .kc-hero .eyebrow,
-  body .berita-hero .eyebrow,
-  body .village-hero .breadcrumb,
-  body .village-hero .breadcrumb a,
-  body .infografis-hero .breadcrumb,
-  body .infografis-hero .breadcrumb a,
-  body .berita-hero .meta,
-  body .berita-hero .meta span {
-    color: #ffffff !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95) !important;
-  }
-
-  /* Overlay enhancement: dark gradient blend for high-contrast backdrop */
-  body .village-hero::before,
-  body .data-hero::before,
-  body .infografis-hero::before,
-  body .kq-hero::before,
-  body .kc-hero::before,
-  body .berita-hero::before {
-    content: '' !important;
-    position: absolute !important;
-    inset: 0 !important;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.65) 0%, rgba(26, 58, 92, 0.72) 100%) !important;
-    pointer-events: none !important;
-    z-index: 1 !important;
-  }
-
-  /* Hero button contrast & hover styling */
-  body .village-hero .btn-ghost,
-  body .data-hero .btn-ghost,
-  body .infografis-hero .btn-ghost,
-  body .kq-hero .btn-ghost,
-  body .berita-hero .btn-ghost {
-    background: rgba(255, 255, 255, 0.22) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    text-shadow: none !important;
-  }
-  body .village-hero .btn-ghost:hover,
-  body .data-hero .btn-ghost:hover,
-  body .infografis-hero .btn-ghost:hover,
-  body .kq-hero .btn-ghost:hover,
-  body .berita-hero .btn-ghost:hover {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #ffffff !important;
-  }
-</style>
-<header class="village-header">
-  <div class="container">
-    <a href="index.php" class="village-header-brand">
-      <div class="village-header-logo"><?= e($desa['emoji']) ?></div>
-      <div>
-        <div class="village-header-title">Kelurahan <?= e($desa['nama']) ?></div>
-        <div class="village-header-sub">Kecamatan Muaradua, OKU Selatan</div>
-      </div>
+<div class="site-topbar">
+  <div class="container site-topbar-inner">
+    <span>Pemerintah Kecamatan Muaradua, Kabupaten OKU Selatan</span>
+    <a href="../../index.php">&larr; Portal Kecamatan</a>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container site-header-inner">
+    <a href="index.php" class="site-brand">
+      <span class="site-brand-mark" aria-hidden="true"><?= e($desa['emoji']) ?></span>
+      <span class="site-brand-text">
+        <strong>Kelurahan <?= e($desa['nama']) ?></strong>
+        <small>Kecamatan Muaradua, OKU Selatan</small>
+      </span>
     </a>
-    <button class="hamburger" id="hamburgerBtn">&#9776;</button>
-    <nav class="village-nav" id="villageNav">
-      <a href="index.php"    <?= $_navPage==='beranda'    ?'class="active"':'' ?>>&#127968; Beranda</a>
-      <a href="data.php"     <?= $_navPage==='data'       ?'class="active"':'' ?>>&#128202; Data Kelurahan</a>
-      <a href="infografis.php" <?= $_navPage==='infografis'?'class="active"':'' ?>>&#128200; Infografis</a>
-      <a href="kuesioner.php"           <?= $_navPage==='kuesioner'  ?'class="active"':'' ?>>&#128203; Kuesioner Kelurahan</a>
-      <a href="kuesioner-lingkungan.php" <?= $_navPage==='lingkungan' ?'class="active"':'' ?>>&#127960;&#65039; Data Lingkungan</a>
-      <a href="login.php" class="btn-login<?= $_navPage==='admin'?' active':'' ?>">&#128272; Admin</a>
+    <button class="site-menu-btn" id="siteMenuBtn" type="button" aria-expanded="false" aria-controls="siteNav">
+      <span class="site-menu-icon" aria-hidden="true"></span>
+      <span class="sr-only">Buka menu</span>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Menu kelurahan">
+      <?php foreach ($_navItems as $key => [$href, $label]): ?>
+        <a href="<?= $href ?>"<?= $_navPage === $key ? ' class="active" aria-current="page"' : '' ?>><?= e($label) ?></a>
+      <?php endforeach; ?>
+      <a href="login.php" class="site-nav-admin<?= $_navPage === 'admin' ? ' active' : '' ?>">Masuk Admin</a>
     </nav>
   </div>
 </header>
 <script>
-// Hamburger toggle &#8212; bisa dipanggil berkali-kali tanpa konflik
-(function(){
-  var btn = document.getElementById('hamburgerBtn');
-  var nav = document.getElementById('villageNav');
-  if (btn && nav) {
-    btn.addEventListener('click', function(){ nav.classList.toggle('open'); });
-  }
+(function () {
+  var btn = document.getElementById('siteMenuBtn');
+  var nav = document.getElementById('siteNav');
+  if (!btn || !nav) return;
+  btn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
 })();
 </script>

@@ -47,8 +47,14 @@ if (!function_exists('cbChecked')) {
       <?= $lHdr['status']==='selesai'?'&#9989; Selesai':'&#9999;&#65039; Draft' ?>
     </span>
     <?php endif; ?>
-    <div style="margin-left:auto;display:flex;gap:.5rem;">
-      <button onclick="window.print()" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;padding:.4rem .8rem;border-radius:6px;cursor:pointer;font-size:.82rem;">&#128424;&#65039; Cetak</button>
+    <div style="margin-left:auto;display:flex;gap:.5rem;align-items:center;">
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAdmin ?>&no=<?= $noLingAk ?>&format=ling_excel"
+         class="btn btn-sm" style="background:#16a34a;color:#fff;border:none;padding:.4rem .8rem;border-radius:6px;text-decoration:none;font-size:.82rem;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download Excel (CSV)">&#128190; Excel</a>
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAdmin ?>&no=<?= $noLingAk ?>&format=ling_pdf"
+         target="_blank"
+         class="btn btn-sm" style="background:#dc2626;color:#fff;border:none;padding:.4rem .8rem;border-radius:6px;text-decoration:none;font-size:.82rem;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download PDF / Cetak Dokumen">&#128196; PDF</a>
     </div>
   </div>
 

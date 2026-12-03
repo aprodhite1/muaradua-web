@@ -51,6 +51,16 @@ function fmtNum($n): string {
 }
 
 /**
+ * Format tanggal ke bahasa Indonesia, mis. "3 Desember 2026"
+ */
+function tglIndo(?string $tgl): string {
+    if (!$tgl || !($t = strtotime($tgl))) return '-';
+    $bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli',
+              'Agustus','September','Oktober','November','Desember'];
+    return date('j', $t) . ' ' . $bulan[(int)date('n', $t) - 1] . ' ' . date('Y', $t);
+}
+
+/**
  * Ambil slug desa dari URL path
  * URL pattern: /muaradua-web/muaradua/{slug}/halaman.php
  */

@@ -9,13 +9,13 @@
  *   'sub'         => header sub-seksi
  *   'readonly'    => tampil sebagai teks, tidak bisa diedit
  *   'default'     => nilai default (biasanya untuk readonly)
- *   'conditional' => 'kode_field:NilaiPemicu' &#8212; tampil hanya jika field tersebut = nilai
+ *   'conditional' => 'kode_field:NilaiPemicu' — tampil hanya jika field tersebut = nilai
  *   'opsi'        => array opsi untuk select / checkbox_group
  */
 return [
 
-  // &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-  'BLOK I &#8212; KETERANGAN TEMPAT' => [
+  // ─────────────────────────────────────────────
+  'BLOK I — KETERANGAN TEMPAT' => [
     ['kode'=>'bl1_provinsi',    'label'=>'Provinsi',           'tipe'=>'text', 'readonly'=>true, 'default'=>'Sumatera Selatan'],
     ['kode'=>'bl1_kabupaten',   'label'=>'Kabupaten',          'tipe'=>'text', 'readonly'=>true, 'default'=>'Ogan Komering Ulu Selatan'],
     ['kode'=>'bl1_kecamatan',   'label'=>'Kecamatan',          'tipe'=>'text', 'readonly'=>true, 'default'=>'Muaradua'],
@@ -23,16 +23,16 @@ return [
     ['kode'=>'bl1_lingkungan',  'label'=>'Dusun / Lingkungan', 'tipe'=>'text'],
   ],
 
-  // &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-  'BLOK II &#8212; KETERANGAN PETUGAS' => [
+  // ─────────────────────────────────────────────
+  'BLOK II — KETERANGAN PETUGAS' => [
     ['kode'=>'bl2_nama_agen',  'label'=>'Nama Agen Statistik',      'tipe'=>'text'],
     ['kode'=>'bl2_kode_agen',  'label'=>'Kode Agen Statistik',      'tipe'=>'text'],
     ['kode'=>'bl2_tanggal',    'label'=>'Tanggal / Bulan / Tahun',  'tipe'=>'date'],
     ['kode'=>'bl2_no_hp',      'label'=>'No. Handphone',            'tipe'=>'phone'],
   ],
 
-  // &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-  'BLOK III &#8212; KEPENDUDUKAN' => [
+  // ─────────────────────────────────────────────
+  'BLOK III — KEPENDUDUKAN' => [
     // Jenis kelamin & keluarga
     ['kode'=>'bl3_laki',         'label'=>'Laki-laki',      'tipe'=>'number', 'sub'=>'Jumlah Penduduk Berdasarkan Jenis Kelamin dan Jumlah Keluarga'],
     ['kode'=>'bl3_perempuan',    'label'=>'Perempuan',      'tipe'=>'number'],
@@ -64,8 +64,8 @@ return [
     ['kode'=>'bl3_non_listrik',    'label'=>'Bukan Pengguna Listrik', 'tipe'=>'number'],
   ],
 
-  // &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-  'BLOK IV &#8212; TEMPAT IBADAH DAN PENYANDANG DISABILITAS' => [
+  // ─────────────────────────────────────────────
+  'BLOK IV — TEMPAT IBADAH DAN PENYANDANG DISABILITAS' => [
     ['kode'=>'bl4_mesjid',      'label'=>'Masjid',                    'tipe'=>'number', 'sub'=>'Jumlah Tempat Ibadah'],
     ['kode'=>'bl4_mushola',     'label'=>'Mushola / Surau / Langgar', 'tipe'=>'number'],
     ['kode'=>'bl4_gereja_kris', 'label'=>'Gereja Kristen',            'tipe'=>'number'],
@@ -77,8 +77,8 @@ return [
     ['kode'=>'bl4_disabilitas', 'label'=>'Jumlah Penyandang Disabilitas', 'tipe'=>'number', 'sub'=>'Penyandang Disabilitas'],
   ],
 
-  // &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-  'BLOK V &#8212; OLAHRAGA DAN HIBURAN' => [
+  // ─────────────────────────────────────────────
+  'BLOK V — OLAHRAGA DAN HIBURAN' => [
     ['kode'=>'bl5_sepakbola', 'label'=>'Sepak Bola',     'tipe'=>'number', 'sub'=>'Jumlah Fasilitas / Lapangan Olahraga'],
     ['kode'=>'bl5_voli',      'label'=>'Bola Voli',      'tipe'=>'number'],
     ['kode'=>'bl5_badminton', 'label'=>'Bulu Tangkis',   'tipe'=>'number'],
@@ -92,8 +92,8 @@ return [
     ['kode'=>'bl5_or_lain',   'label'=>'Lainnya',        'tipe'=>'number'],
   ],
 
-  // &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-  'BLOK VI &#8212; KONDISI JALAN DAN DRAINASE' => [
+  // ─────────────────────────────────────────────
+  'BLOK VI — KONDISI JALAN DAN DRAINASE' => [
     // Permasalahan
     ['kode'=>'bl6_masalah',     'label'=>'Permasalahan Lingkungan yang Terjadi (centang yang sesuai)',
       'tipe'=>'checkbox_group', 'sub'=>'Permasalahan Lingkungan',
@@ -105,20 +105,20 @@ return [
       'tipe'=>'select', 'opsi'=>['Baik','Rusak Ringan','Rusak Berat']],
     ['kode'=>'bl6_tergenang',     'label'=>'Apakah jalan sering tergenang air?', 'tipe'=>'yesno'],
     ['kode'=>'bl6_jalan_baru',    'label'=>'Apakah diperlukan pembangunan jalan baru?', 'tipe'=>'yesno'],
-    ['kode'=>'bl6_jalan_baru_m',  'label'=>'&#8627; Jika iya &#8212; usulan panjang pembangunan jalan baru (meter)',
+    ['kode'=>'bl6_jalan_baru_m',  'label'=>'↳ Jika iya — usulan panjang pembangunan jalan baru (meter)',
       'tipe'=>'number', 'conditional'=>'bl6_jalan_baru:Ya'],
     ['kode'=>'bl6_perbaikan_jalan',  'label'=>'Apakah diperlukan perbaikan jalan?', 'tipe'=>'yesno'],
-    ['kode'=>'bl6_perbaikan_jalan_m','label'=>'&#8627; Jika iya &#8212; usulan panjang perbaikan jalan (meter)',
+    ['kode'=>'bl6_perbaikan_jalan_m','label'=>'↳ Jika iya — usulan panjang perbaikan jalan (meter)',
       'tipe'=>'number', 'conditional'=>'bl6_perbaikan_jalan:Ya'],
     // Drainase
     ['kode'=>'bl6_drainase',      'label'=>'Apakah terdapat drainase (got / siring)?',
       'tipe'=>'select', 'sub'=>'Drainase',
       'opsi'=>['Tidak Ada','Ada (Kondisi Baik)','Ada (Kondisi Rusak / Terlambat)']],
     ['kode'=>'bl6_drainase_baru',   'label'=>'Apakah diperlukan pembangunan drainase baru?', 'tipe'=>'yesno'],
-    ['kode'=>'bl6_drainase_baru_m', 'label'=>'&#8627; Jika iya &#8212; usulan panjang pembangunan drainase baru (meter)',
+    ['kode'=>'bl6_drainase_baru_m', 'label'=>'↳ Jika iya — usulan panjang pembangunan drainase baru (meter)',
       'tipe'=>'number', 'conditional'=>'bl6_drainase_baru:Ya'],
     ['kode'=>'bl6_perbaikan_drainase',  'label'=>'Apakah diperlukan perbaikan drainase?', 'tipe'=>'yesno'],
-    ['kode'=>'bl6_perbaikan_drainase_m','label'=>'&#8627; Jika iya &#8212; usulan panjang perbaikan drainase (meter)',
+    ['kode'=>'bl6_perbaikan_drainase_m','label'=>'↳ Jika iya — usulan panjang perbaikan drainase (meter)',
       'tipe'=>'number', 'conditional'=>'bl6_perbaikan_drainase:Ya'],
   ],
 ];

@@ -47,6 +47,11 @@ $ikonBlok = [
     'BLOK V &#8212; OLAHRAGA DAN HIBURAN' => '&#9917;',
     'BLOK VI &#8212; KONDISI JALAN DAN DRAINASE' => '&#128739;&#65039;',
 ];
+// Nama blok di config sudah memakai karakter asli (—), samakan kuncinya.
+$ikonBlok = array_combine(
+    array_map(fn($k) => html_entity_decode($k, ENT_QUOTES | ENT_HTML5, 'UTF-8'), array_keys($ikonBlok)),
+    $ikonBlok
+);
 
 function fmtLVal($val, $tipe) {
     if ($val === null || $val === '') return null;
@@ -66,19 +71,20 @@ function fmtLVal($val, $tipe) {
   <title>Data Lingkungan &#8211; <?= e($desa['nama']) ?></title>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
-    .ling-hero { background:linear-gradient(135deg,#0b3d6e,#1a6098);color:#fff;padding:2.5rem 1.5rem;text-align:center; }
-    .ling-hero h1 { font-size:1.6rem;margin:0 0 .4rem; }
-    .ling-hero p  { opacity:.85;font-size:.95rem;margin:0; }
-    .ling-tabs { background:#1a6098;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;padding:.75rem 1rem; }
-    .ling-tab  { display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .9rem;border-radius:20px;font-size:.82rem;font-weight:700;border:2px solid rgba(255,255,255,.5);color:rgba(255,255,255,.8);text-decoration:none;transition:.15s; }
-    .ling-tab:hover,.ling-tab.active { background:#fff;color:#0b3d6e;border-color:#fff; }
-    .ling-year-bar { background:#f0f4f8;padding:.6rem 1.5rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem; }
-    .ling-year-link { padding:.25rem .65rem;border-radius:6px;font-size:.82rem;font-weight:600;border:1.5px solid #0b3d6e;color:#0b3d6e;text-decoration:none;transition:.15s; }
-    .ling-year-link:hover,.ling-year-link.active { background:#0b3d6e;color:#fff; }
-    .ling-body { max-width:900px;margin:2rem auto;padding:0 1rem 3rem; }
-    .ling-blok { background:#fff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:1.5rem;overflow:hidden; }
-    .ling-blok-head { background:#0b3d6e;color:#fff;padding:.7rem 1.2rem;font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:.6rem; }
-    .ling-subsec { background:#dbeafe;color:#1e40af;padding:.35rem .9rem;font-size:.82rem;font-weight:700;border-left:4px solid #1e40af;margin:.5rem 0 0; }
+    .ling-body { max-width:960px;margin:1.5rem auto 0;padding:0 16px; }
+    .ling-filter { background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem;display:grid;gap:.75rem; }
+    .ling-filter-row { display:flex;flex-wrap:wrap;align-items:center;gap:.45rem; }
+    .ling-filter-label { font-size:.8rem;font-weight:700;color:var(--ink-soft);min-width:90px; }
+    .ling-chip { padding:.35rem .85rem;border-radius:999px;font-size:.84rem;font-weight:600;border:1.5px solid var(--line);color:var(--ink-soft);background:#fff;transition:border-color .15s,color .15s; }
+    .ling-chip:hover { border-color:var(--navy);color:var(--navy); }
+    .ling-chip.active { background:var(--navy);border-color:var(--navy);color:#fff; }
+    .ling-info { background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:1.1rem 1.35rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap; }
+    .ling-info-title { font-size:1.15rem;font-weight:800;color:var(--ink); }
+    .ling-info-sub { font-size:.86rem;color:var(--ink-soft); }
+    .ling-info-actions { margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap; }
+    .ling-blok { background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:1.25rem;overflow:hidden; }
+    .ling-blok-head { background:var(--navy-deep);color:#fff;padding:.75rem 1.2rem;font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:.6rem; }
+    .ling-subsec { background:#EEF3FA;color:var(--navy);padding:.4rem 1rem;font-size:.82rem;font-weight:700;border-left:4px solid var(--navy);margin:.5rem 0 0; }
     .ling-tbl { width:100%;border-collapse:collapse;font-size:.875rem; }
     .ling-tbl td { padding:.55rem 1rem;border-bottom:1px solid #f1f5f9;vertical-align:top; }
     .ling-tbl tr:last-child td { border-bottom:none; }
@@ -92,39 +98,38 @@ function fmtLVal($val, $tipe) {
   </style>
 </head>
 <body>
-<?php include __DIR__ . '/_navbar.php'; ?>
+<?php $currentPage = 'lingkungan'; require '_navbar.php'; ?>
 
-<!-- Hero -->
-<div class="ling-hero">
-  <div style="font-size:2.5rem;margin-bottom:.5rem;">&#127960;&#65039;</div>
-  <h1>Data Potensi Tingkat Lingkungan</h1>
-  <p>Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua &#183; Kab. OKU Selatan</p>
-</div>
-
-<!-- Pilih Tahun -->
-<?php if ($tahunList): ?>
-<div class="ling-year-bar">
-  <span style="color:#64748b;font-weight:600;">&#128197; Tahun:</span>
-  <?php foreach ($tahunList as $th): ?>
-  <a href="?tahun=<?=$th?>&no=1" class="ling-year-link <?= $th==$tahun?'active':'' ?>"><?= $th ?></a>
-  <?php endforeach; ?>
-</div>
-<?php endif; ?>
-
-<!-- Tab Lingkungan -->
-<?php if ($lingList): ?>
-<div class="ling-tabs">
-  <?php foreach ($lingList as $ll): ?>
-  <?php $nm = $ll['nama_lingkungan'] ?: 'Lingkungan '.$ll['no_lingkungan']; ?>
-  <a href="?tahun=<?=$tahun?>&no=<?=$ll['no_lingkungan']?>"
-     class="ling-tab <?= $ll['no_lingkungan']==$noAk?'active':'' ?>">
-    &#128205; <?= htmlspecialchars($nm) ?>
-  </a>
-  <?php endforeach; ?>
-</div>
-<?php endif; ?>
+<?php pageHero([
+  'crumb' => 'Data Lingkungan',
+  'title' => 'Data potensi tingkat lingkungan',
+  'lead'  => 'Hasil pendataan setiap lingkungan di Kelurahan ' . $desa['nama'] . ', tahun ' . $tahun . '.',
+]); ?>
 
 <div class="ling-body">
+
+  <?php if ($tahunList || $lingList): ?>
+  <div class="ling-filter">
+    <?php if ($tahunList): ?>
+    <div class="ling-filter-row">
+      <span class="ling-filter-label">Tahun</span>
+      <?php foreach ($tahunList as $th): ?>
+      <a href="?tahun=<?=$th?>&no=1" class="ling-chip <?= $th==$tahun?'active':'' ?>"><?= $th ?></a>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+    <?php if ($lingList): ?>
+    <div class="ling-filter-row">
+      <span class="ling-filter-label">Lingkungan</span>
+      <?php foreach ($lingList as $ll): ?>
+      <?php $nm = $ll['nama_lingkungan'] ?: 'Lingkungan '.$ll['no_lingkungan']; ?>
+      <a href="?tahun=<?=$tahun?>&no=<?=$ll['no_lingkungan']?>"
+         class="ling-chip <?= $ll['no_lingkungan']==$noAk?'active':'' ?>"><?= htmlspecialchars($nm) ?></a>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+  </div>
+  <?php endif; ?>
 
 <?php if (!$lHdr): ?>
   <div class="ling-empty">
@@ -135,16 +140,17 @@ function fmtLVal($val, $tipe) {
 <?php else: ?>
 
   <!-- Info header -->
-  <div style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe;border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+  <div class="ling-info">
     <div>
-      <div style="font-size:1.75rem;">&#128205;</div>
+      <div class="ling-info-title"><?= htmlspecialchars($namaLing) ?></div>
+      <div class="ling-info-sub">Tahun <?= $tahun ?>, Kelurahan <?= e($desa['nama']) ?></div>
     </div>
-    <div>
-      <div style="font-size:1.1rem;font-weight:800;color:#1e40af;"><?= htmlspecialchars($namaLing) ?></div>
-      <div style="font-size:.85rem;color:#3b82f6;">Tahun <?= $tahun ?> &#183; Desa <?= e($desa['nama']) ?></div>
-    </div>
-    <div style="margin-left:auto;text-align:right;">
-      <span style="background:#d1fae5;color:#065f46;border-radius:8px;padding:.3rem .75rem;font-size:.78rem;font-weight:700;">&#9989; Data Selesai</span>
+    <div class="ling-info-actions">
+      <span class="status-badge">Data final</span>
+      <a href="../../api/download_kuesioner.php?desa_id=<?=(int)$desa['id']?>&tahun=<?=$tahun?>&no=<?=$noAk?>&format=ling_excel"
+         class="doc-btn doc-btn--excel" title="Unduh sebagai Excel (CSV)">Unduh Excel</a>
+      <a href="../../api/download_kuesioner.php?desa_id=<?=(int)$desa['id']?>&tahun=<?=$tahun?>&no=<?=$noAk?>&format=ling_pdf"
+         target="_blank" class="doc-btn doc-btn--pdf" title="Buka versi cetak / PDF">Unduh PDF</a>
     </div>
   </div>
 
@@ -212,6 +218,6 @@ function fmtLVal($val, $tipe) {
 <?php endif; ?>
 </div><!-- .ling-body -->
 
-<?php if (file_exists(__DIR__ . '/footer.php')) { include __DIR__ . '/footer.php'; } ?>
+<?php require '_footer.php'; ?>
 </body>
 </html>

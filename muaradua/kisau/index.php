@@ -387,30 +387,15 @@ $jumlahLing    = (int)($desa['jumlah_lingkungan'] ?? (int)($desa['jumlah_rw'] ??
 
 <?php $currentPage = 'beranda'; require '_navbar.php'; ?>
 
-  <!-- HERO -->
-  <section class="village-hero">
-    <div class="container">
-      <div class="village-hero-inner animate-fade-in-up">
-        <div class="village-hero-icon"><?= e($desa['emoji']) ?></div>
-        <div class="village-hero-text">
-          <div class="eyebrow" style="font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff;margin-bottom:.5rem;">&#127963;&#65039; Kecamatan Muaradua &#183; OKU Selatan</div>
-          <h1>Kelurahan <?= e($desa['nama']) ?></h1>
-          <p><?= e($desa['deskripsi'] ?: 'Selamat datang di portal informasi resmi Kelurahan ' . $desa['nama']) ?></p>
-          <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
-            <a href="data.php" class="btn btn-ghost">&#128202; Data Kelurahan</a>
-            <a href="infografis.php" class="btn" style="background:var(--accent);color:#fff;">&#128200; Infografis</a>
-            <a href="kuesioner.php" class="btn btn-ghost">&#128203; Profil Kelurahan</a>
-            <a href="#foto-desa" class="btn btn-ghost">&#128247; Foto Kelurahan</a>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="village-hero-wave">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 80" preserveAspectRatio="none">
-        <path fill="#F4F7FB" d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z"/>
-      </svg>
-    </div>
-  </section>
+  <?php pageHero([
+    'size'    => 'home',
+    'mark'    => $desa['emoji'],
+    'title'   => 'Kelurahan ' . $desa['nama'],
+    'lead'    => $desa['deskripsi'] ?: 'Portal informasi resmi Kelurahan ' . $desa['nama'] . ', Kecamatan Muaradua.',
+    'actions' => '<a href="data.php" class="hero-btn">Lihat data kelurahan</a>'
+               . '<a href="kuesioner.php" class="hero-btn hero-btn--ghost">Profil kelurahan</a>'
+               . '<a href="#foto-desa" class="hero-btn hero-btn--ghost">Foto kelurahan</a>',
+  ]); ?>
 
   <!-- STATISTIK CEPAT -->
   <div class="container quick-stats animate-fade-in-up delay-2">
@@ -595,33 +580,7 @@ $jumlahLing    = (int)($desa['jumlah_lingkungan'] ?? (int)($desa['jumlah_rw'] ??
   });
   </script>
 
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-logo"><?= e($desa['emoji']) ?></div>
-          <h4>Kelurahan <?= e($desa['nama']) ?></h4>
-          <p>Kecamatan Muaradua, Kabupaten OKU Selatan, Sumatera Selatan</p>
-        </div>
-        <div>
-          <h4>Navigasi</h4>
-          <ul>
-            <li><a href="index.php">Beranda</a></li>
-            <li><a href="data.php">Data Kelurahan</a></li>
-            <li><a href="infografis.php">Infografis</a></li>
-            <li><a href="#foto-desa">Foto Kelurahan</a></li>
-            <li><a href="login.php">Admin Login</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Kecamatan</h4>
-          <ul><li><a href="/muaradua-web/">&#8592; Kecamatan Muaradua</a></li></ul>
-        </div>
-      </div>
-      <div class="footer-bottom"><p>&copy; <?= date('Y') ?> Kelurahan <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p></div>
-    </div>
-  </footer>
+  <?php require '_footer.php'; ?>
 
   <script src="../../js/main.js"></script>
   <script>

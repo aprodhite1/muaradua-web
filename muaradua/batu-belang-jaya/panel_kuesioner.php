@@ -155,11 +155,13 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
                min="2020" max="2099" placeholder="Tahun"/>
         <button class="btn btn-outline btn-sm" onclick="bukaKuesionerBaru()">&#65291; Tahun Baru</button>
       </div>
-      <a href="/muaradua-web/api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAktif ?>&format=csv"
-         class="btn btn-outline btn-sm" style="background:#16a34a;color:#fff;border-color:#16a34a;"
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAktif ?>&format=excel"
+         class="btn btn-outline btn-sm" style="background:#16a34a;color:#fff;border-color:#16a34a;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;"
          title="Download Excel (CSV)">&#128190; Excel</a>
-      <button class="btn btn-outline btn-sm" onclick="window.print()"
-              style="background:#1a3a5c;color:#fff;border-color:#1a3a5c;">&#128424;&#65039; Cetak PDF</button>
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAktif ?>&format=pdf"
+         target="_blank"
+         class="btn btn-outline btn-sm" style="background:#dc2626;color:#fff;border-color:#dc2626;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;"
+         title="Download PDF / Cetak Dokumen">&#128196; PDF</a>
       <?php if($kHeader): ?>
       <button class="btn btn-danger btn-sm"
               onclick="if(confirm('Hapus kuesioner tahun <?=$tahunAktif?>?')) hapusKuesioner(<?=$tahunAktif?>)">&#128465;&#65039; Hapus</button>

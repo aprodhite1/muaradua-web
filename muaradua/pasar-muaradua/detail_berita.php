@@ -24,7 +24,7 @@ $beritaLain = $stmt_lain->fetchAll();
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title><?= $berita ? e($berita['judul']) : 'Berita Tidak Ditemukan' ?> &#8211; Kelurahan <?= e($desa['nama']) ?></title>
-  <meta name="description" content="<?= $berita ? e(mb_substr($berita['isi'] ?? '', 0, 150)) : 'Berita Kelurahan Kisau' ?>"/>
+  <meta name="description" content="<?= $berita ? e(mb_substr($berita['isi'] ?? '', 0, 150)) : 'Berita Kelurahan ' . e($desa['nama']) ?>"/>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
     .page-berita { background: var(--bg-light, #F7F8FC); min-height: 100vh; }
@@ -104,17 +104,11 @@ $beritaLain = $stmt_lain->fetchAll();
   </div>
   <?php else: ?>
 
-  <!-- HERO BERITA -->
-  <section class="berita-hero">
-    <div class="container">
-      <div class="badge-pill">&#128240; Berita Kelurahan</div>
-      <h1><?= e($berita['judul']) ?></h1>
-      <div class="meta">
-        <span>&#128197; <?= date('d F Y', strtotime($berita['tanggal'])) ?></span>
-        <span>&#127963;&#65039; Kelurahan <?= e($desa['nama']) ?></span>
-      </div>
-    </div>
-  </section>
+  <?php pageHero([
+    'crumb' => 'Berita',
+    'title' => $berita['judul'],
+    'lead'  => 'Diterbitkan ' . tglIndo($berita['tanggal']) . ' oleh Kelurahan ' . $desa['nama'] . '.',
+  ]); ?>
 
   <!-- KONTEN UTAMA & SIDEBAR -->
   <div class="container">
@@ -157,7 +151,7 @@ $beritaLain = $stmt_lain->fetchAll();
                 </div>
                 <div class="saran-info">
                   <div class="saran-title"><?= e($item['judul']) ?></div>
-                  <div class="saran-date">&#128197; <?= date('d M Y', strtotime($item['tanggal'])) ?></div>
+                  <div class="saran-date"><?= tglIndo($item['tanggal']) ?></div>
                 </div>
               </a>
             <?php endforeach; endif; ?>
@@ -170,13 +164,7 @@ $beritaLain = $stmt_lain->fetchAll();
 
   <?php endif; ?>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-bottom">
-        <p>&copy; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p>
-      </div>
-    </div>
-  </footer>
+  <?php require '_footer.php'; ?>
 
 </body>
 </html>

@@ -233,32 +233,22 @@ function deltaIcon($a, $b) {
 
 <?php $currentPage = 'kuesioner'; require '_navbar.php'; ?>
 
-<!-- HERO -->
-<section class="pb-hero">
-  <div class="container">
-    <div class="animate-fade-in-up">
-      <div class="eyebrow" style="color:rgba(255,255,255,.7);margin-bottom:.4rem;">&#128202; Perbandingan Multi-Tahun</div>
-      <h1><?= e($desa['emoji']) ?> Desa <?= e($desa['nama']) ?></h1>
-      <p>Perbandingan data kuesioner desa dalam satu tabel &#183; Tahun <?= $tahunMin ?>&#8211;<?= $tahunMax ?></p>
-
-      <!-- FORM RENTANG TAHUN -->
+<?php ob_start(); ?>
       <form method="get" class="pb-form">
-        <label>Rentang Tahun:</label>
-        <input type="number" name="dari"   value="<?= $tahunMin ?>" min="2015" max="2099" placeholder="2021"/>
-        <span style="color:#fff;">&#8211;</span>
-        <input type="number" name="sampai" value="<?= $tahunMax ?>" min="2015" max="2099" placeholder="2025"/>
+        <label for="pbDari">Rentang tahun</label>
+        <input id="pbDari" type="number" name="dari" value="<?= $tahunMin ?>" min="2015" max="2099" placeholder="2021"/>
+        <span style="color:#fff;">&ndash;</span>
+        <input type="number" name="sampai" value="<?= $tahunMax ?>" min="2015" max="2099" placeholder="2025" aria-label="Sampai tahun"/>
         <input type="hidden" name="bagian" value="<?= htmlspecialchars($bagianQ) ?>"/>
         <button type="submit" class="pb-submit">Tampilkan</button>
-        <a href="kuesioner.php" style="color:rgba(255,255,255,.7);font-size:.82rem;margin-left:.5rem;">&#8592; Per Tahun</a>
+        <a href="kuesioner.php" style="color:rgba(255,255,255,.8);font-size:.84rem;margin-left:.5rem;">Kembali ke per tahun</a>
       </form>
-    </div>
-  </div>
-  <div class="pb-hero-wave">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 50" preserveAspectRatio="none">
-      <path fill="#F4F7FB" d="M0,25 C360,50 1080,0 1440,25 L1440,50 L0,50 Z"/>
-    </svg>
-  </div>
-</section>
+<?php pageHero([
+  'crumb'   => 'Perbandingan Profil',
+  'title'   => 'Perbandingan profil Kelurahan ' . $desa['nama'],
+  'lead'    => 'Data kuesioner tahun ' . $tahunMin . ' sampai ' . $tahunMax . ' dalam satu tabel.',
+  'actions' => ob_get_clean(),
+]); ?>
 
 <div class="container">
 
@@ -407,32 +397,7 @@ function deltaIcon($a, $b) {
 
 </div><!-- /.container -->
 
-<!-- FOOTER -->
-<footer class="footer" style="margin-top:3rem;">
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-logo"><?= e($desa['emoji']) ?></div>
-        <h4>Desa <?= e($desa['nama']) ?></h4>
-        <p>Kecamatan Muaradua, OKU Selatan</p>
-      </div>
-      <div>
-        <h4>Navigasi</h4>
-        <ul>
-          <li><a href="index.php">Beranda</a></li>
-          <li><a href="kuesioner.php">Kuesioner Desa</a></li>
-          <li><a href="kuesioner-perbandingan.php">Perbandingan Multi-Tahun</a></li>
-          <li><a href="login.php">Admin Login</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Kecamatan</h4>
-        <ul><li><a href="/muaradua-web/">&#8592; Kecamatan Muaradua</a></li></ul>
-      </div>
-    </div>
-    <div class="footer-bottom"><p>&#169; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p></div>
-  </div>
-</footer>
+<?php require '_footer.php'; ?>
 
 </body>
 </html>

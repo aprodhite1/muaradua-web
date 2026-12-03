@@ -153,14 +153,11 @@ $katIcon = [
 <?php $currentPage = 'data'; require '_navbar.php'; ?>
 
 
-  <!-- HERO -->
-  <section class="data-hero">
-    <div class="container">
-      <div class="badge-pill">&#128202; Data Kelurahan</div>
-      <h1>Data Statistik Kelurahan <?= e($desa['nama']) ?></h1>
-      <p>Data kependudukan dan informasi kelurahan yang dikelola secara transparan dan terbuka.</p>
-    </div>
-  </section>
+  <?php pageHero([
+    'crumb' => 'Data',
+    'title' => 'Data statistik Kelurahan ' . $desa['nama'],
+    'lead'  => 'Data kependudukan dan tabel statistik kelurahan yang dikelola secara terbuka.',
+  ]); ?>
 
   <!-- CONTENT -->
   <div class="container">
@@ -185,14 +182,6 @@ $katIcon = [
             </a>
           </li>
           <?php endforeach; ?>
-        </ul>
-        <hr/>
-        <div class="dl-sidebar-title">Tautan</div>
-        <ul>
-          <li><a href="infografis.php"><span class="si">&#128200;</span> Infografis</a></li>
-          <li><a href="pengumuman.php"><span class="si">&#128226;</span> Pengumuman</a></li>
-          <li><a href="login.php"><span class="si">&#128272;</span> Admin</a></li>
-          <li><a href="/muaradua-web/"><span class="si">&#127963;&#65039;</span> &#8592; Kecamatan</a></li>
         </ul>
       </aside>
 
@@ -304,33 +293,7 @@ $katIcon = [
     </div><!-- /.dl-wrap -->
   </div><!-- /.container -->
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-logo"><?= e($desa['emoji']) ?></div>
-          <h4>Desa <?= e($desa['nama']) ?></h4>
-          <p>Kecamatan Muaradua, OKU Selatan</p>
-        </div>
-        <div><h4>Data Desa</h4><ul>
-          <li><a href="#" onclick="return showSec('kependudukan',null)">Kependudukan</a></li>
-          <?php foreach($kategoriList as $kat): ?>
-          <li><a href="#" onclick="return showSec('<?= katSlug($kat) ?>',null)"><?= e($kat) ?></a></li>
-          <?php endforeach; ?>
-        </ul></div>
-        <div><h4>Navigasi</h4><ul>
-          <li><a href="index.php">Beranda Desa</a></li>
-          <li><a href="infografis.php">Infografis</a></li>
-          <li><a href="pengumuman.php">Pengumuman</a></li>
-          <li><a href="login.php">Admin</a></li>
-          <li><a href="/muaradua-web/">&#8592; Kecamatan</a></li>
-        </ul></div>
-      </div>
-      <div class="footer-bottom">
-        <p>&copy; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p>
-      </div>
-    </div>
-  </footer>
+  <?php require '_footer.php'; ?>
 
   <script src="../../js/main.js"></script>
   <script>

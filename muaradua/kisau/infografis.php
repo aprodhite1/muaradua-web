@@ -49,15 +49,13 @@ $infografis = $stmt->fetchAll();
 
 <?php $currentPage = 'infografis'; require '_navbar.php'; ?>
 
-  <section class="infografis-hero">
-    <div class="container">
-      <div class="breadcrumb"><a href="/muaradua-web/">Kecamatan Muaradua</a><span>/</span><a href="index.php">Kelurahan <?= e($desa['nama']) ?></a><span>/</span><span>Infografis</span></div>
-      <h1>&#128200; Infografis Kelurahan <?= e($desa['nama']) ?></h1>
-      <p>Visualisasi data kependudukan, sosial, dan ekonomi dalam format yang mudah dipahami.</p>
-    </div>
-  </section>
+  <?php pageHero([
+    'crumb' => 'Infografis',
+    'title' => 'Infografis Kelurahan ' . $desa['nama'],
+    'lead'  => 'Ringkasan data kependudukan, pendidikan, ekonomi, dan kesehatan dalam bentuk visual.',
+  ]); ?>
 
-  <section style="padding:2.5rem 0 4rem;">
+  <section style="padding:1.5rem 0 0;">
     <div class="container">
       <div class="filter-tabs">
         <button class="filter-tab active" onclick="filterInf('semua',this)">Semua</button>
@@ -136,16 +134,7 @@ $infografis = $stmt->fetchAll();
     </div>
   </section>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div><div class="footer-logo"><?= e($desa['emoji']) ?></div><h4>Desa <?= e($desa['nama']) ?></h4><p>Kecamatan Muaradua, OKU Selatan</p></div>
-        <div><h4>Navigasi</h4><ul><li><a href="index.php">Beranda</a></li><li><a href="data.php">Data Desa</a></li><li><a href="login.php">Admin Login</a></li></ul></div>
-        <div><h4>Kecamatan</h4><ul><li><a href="/muaradua-web/">&#8592; Kecamatan Muaradua</a></li></ul></div>
-      </div>
-      <div class="footer-bottom"><p>&copy; <?= date('Y') ?> Desa <?= e($desa['nama']) ?> &#183; Kecamatan Muaradua</p></div>
-    </div>
-  </footer>
+  <?php require '_footer.php'; ?>
 
   <script src="../../js/main.js"></script>
   <script>

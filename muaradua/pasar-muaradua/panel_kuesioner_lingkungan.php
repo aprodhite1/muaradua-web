@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * panel_kuesioner_lingkungan.php
  * Di-include dari panel_kuesioner.php ketika $jmlDusun > 0
@@ -49,18 +49,25 @@ function lingGetCbChecked($val, $opsi) {
 
 <div id="panel-lingkungan" style="margin-top:2rem; font-family:Arial,sans-serif;">
 
-  <!-- &#226;&#8221;&#8364;&#226;&#8221;&#8364; HEADER SEKSI &#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364; -->
+  <!-- &#9472;&#9472; HEADER SEKSI &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472; -->
   <div style="background:linear-gradient(135deg,#0b3d6e,#1a6098);color:#fff;border-radius:10px 10px 0 0;padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
     <div>
       <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8;">Otomatis berdasarkan Blok VI</div>
-      <div style="font-size:1.1rem;font-weight:700;">&#240;&#376;&#8220;&#141; Pendataan Potensi Tingkat Lingkungan</div>
+      <div style="font-size:1.1rem;font-weight:700;">&#128205; Pendataan Potensi Tingkat Lingkungan</div>
     </div>
-    <div style="margin-left:auto;font-size:.82rem;opacity:.85;">
-      <?= $jmlDusun ?> Lingkungan &#194;&#183; Tahun <?= $tahunAktif ?>
+    <div style="margin-left:auto;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;">
+      <span style="font-size:.82rem;opacity:.85;margin-right:.5rem;"><?= $jmlDusun ?> Lingkungan · Tahun <?= $tahunAktif ?></span>
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAktif ?>&no=<?= $noLingAk ?>&format=ling_excel"
+         class="btn btn-sm" style="background:#16a34a;color:#fff;border:none;padding:.3rem .7rem;border-radius:6px;text-decoration:none;font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download Excel (CSV)">&#128190; Excel</a>
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAktif ?>&no=<?= $noLingAk ?>&format=ling_pdf"
+         target="_blank"
+         class="btn btn-sm" style="background:#dc2626;color:#fff;border:none;padding:.3rem .7rem;border-radius:6px;text-decoration:none;font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download PDF / Cetak Dokumen">&#128196; PDF</a>
     </div>
   </div>
 
-  <!-- &#226;&#8221;&#8364;&#226;&#8221;&#8364; TAB LINGKUNGAN &#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364; -->
+  <!-- &#9472;&#9472; TAB LINGKUNGAN &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472; -->
   <div style="background:#e8f0f8;padding:.65rem 1.25rem;display:flex;gap:.4rem;flex-wrap:wrap;border-left:3px solid #0b3d6e;border-right:3px solid #0b3d6e;">
     <?php for ($i=1; $i<=$jmlDusun; $i++):
       $sl   = $statusLingkungan[$i] ?? null;
@@ -70,7 +77,7 @@ function lingGetCbChecked($val, $opsi) {
       $col  = $stat === 'selesai' ? '#059669' : ($stat === 'draft' ? '#1a6098' : '#888');
       $bg   = $isAk ? $col : 'transparent';
       $fc   = $isAk ? '#fff' : $col;
-      $ico  = $stat === 'selesai' ? '&#226;&#339;&#8221;' : ($stat === 'draft' ? '&#226;&#339;&#143;' : '&#226;&#8212;&#8249;');
+      $ico  = $stat === 'selesai' ? '&#10004;' : ($stat === 'draft' ? '&#9999;&#65039;' : '&#9675;');
     ?>
     <a href="?ktahun=<?=$tahunAktif?>&klingkungan=<?=$i?>"
        style="display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .85rem;border-radius:20px;font-size:.8rem;font-weight:700;border:2px solid <?=$col?>;background:<?=$bg?>;color:<?=$fc?>;text-decoration:none;transition:.15s;">
@@ -79,7 +86,7 @@ function lingGetCbChecked($val, $opsi) {
     <?php endfor; ?>
   </div>
 
-  <!-- &#226;&#8221;&#8364;&#226;&#8221;&#8364; FORM KUESIONER LINGKUNGAN &#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364; -->
+  <!-- &#9472;&#9472; FORM KUESIONER LINGKUNGAN &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472; -->
   <div style="background:#d8e6f2;padding:1.25rem;">
   <div style="background:#fff;max-width:820px;margin:0 auto;padding:2cm 2.5cm;box-shadow:0 2px 20px rgba(0,0,0,.18);font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000;line-height:1.5;">
 
@@ -101,7 +108,7 @@ function lingGetCbChecked($val, $opsi) {
       <?php if ($lHeader): ?>
       <div style="margin-top:6px;">
         <span style="display:inline-block;padding:.2rem .65rem;border-radius:12px;font-size:.75rem;font-weight:700;font-family:Arial,sans-serif;<?= $lHeader['status']==='selesai'?'background:#D1FAE5;color:#065F46;':'background:#FEF9C3;color:#854D0E;' ?>">
-          <?= $lHeader['status']==='selesai'?'&#226;&#339;&#8230; Telah Diselesaikan':'&#226;&#339;&#143;&#239;&#184;&#143; Draft &#226;&#8364;&#8221; Belum Final' ?>
+          <?= $lHeader['status']==='selesai'?'&#9989; Telah Diselesaikan':'&#9999;&#65039; Draft &#8212; Belum Final' ?>
         </span>
       </div>
       <?php endif; ?>
@@ -152,7 +159,7 @@ function lingGetCbChecked($val, $opsi) {
 
             <?php elseif ($tipe === 'text'): ?>
               <input class="kf-input" type="text" name="nilai[<?=$k?>]"
-                     value="<?= htmlspecialchars($val, ENT_QUOTES) ?>" placeholder="Isi di sini&#226;&#8364;&#166;"/>
+                     value="<?= htmlspecialchars($val, ENT_QUOTES) ?>" placeholder="Isi di sini&#8230;"/>
 
             <?php elseif ($tipe === 'phone'): ?>
               <input class="kf-input" type="tel" name="nilai[<?=$k?>]"
@@ -170,7 +177,7 @@ function lingGetCbChecked($val, $opsi) {
               <select class="kf-select" name="nilai[<?=$k?>]"
                       <?= $cond ? 'data-triggers-conditional="true"' : '' ?>
                       onchange="updateConditionals(this)">
-                <option value="">&#226;&#8364;&#8221; Pilih &#226;&#8364;&#8221;</option>
+                <option value="">&#8212; Pilih &#8212;</option>
                 <?php foreach ($p['opsi'] as $opt): ?>
                 <option value="<?= htmlspecialchars($opt, ENT_QUOTES) ?>" <?= $val===$opt?'selected':'' ?>><?= htmlspecialchars($opt) ?></option>
                 <?php endforeach; ?>
@@ -217,7 +224,7 @@ function lingGetCbChecked($val, $opsi) {
 
       <!-- Nama Lingkungan & Identitas Pengisi -->
       <div style="margin-bottom:16px;">
-        <div style="background:#0b3d6e;color:#fff;font-size:11pt;font-weight:700;padding:4px 10px;margin-bottom:8px;">BLOK VII &#226;&#8364;&#8221; IDENTITAS PENGISI</div>
+        <div style="background:#0b3d6e;color:#fff;font-size:11pt;font-weight:700;padding:4px 10px;margin-bottom:8px;">BLOK VII &#8212; IDENTITAS PENGISI</div>
         <table style="width:100%;border-collapse:collapse;font-size:11pt;">
           <tr>
             <td style="width:5%;text-align:center;padding:3px 4px;">1.</td>
@@ -246,8 +253,8 @@ function lingGetCbChecked($val, $opsi) {
             <td style="padding:3px 4px;">Status Pengisian</td><td style="text-align:center;">:</td>
             <td style="padding:3px 4px;">
               <select class="kf-select" name="status">
-                <option value="draft"   <?= ($lHeader['status']??'')!=='selesai'?'selected':'' ?>>&#226;&#339;&#143;&#239;&#184;&#143; Draft (masih bisa diedit)</option>
-                <option value="selesai" <?= ($lHeader['status']??'')==='selesai'?'selected':'' ?>>&#226;&#339;&#8230; Selesai (siap tampil di website)</option>
+                <option value="draft"   <?= ($lHeader['status']??'')!=='selesai'?'selected':'' ?>>&#9999;&#65039; Draft (masih bisa diedit)</option>
+                <option value="selesai" <?= ($lHeader['status']??'')==='selesai'?'selected':'' ?>>&#9989; Selesai (siap tampil di website)</option>
               </select>
             </td>
           </tr>
@@ -259,7 +266,7 @@ function lingGetCbChecked($val, $opsi) {
         <button type="button" id="btnSimpanLing"
                 onclick="simpanLingkungan()"
                 style="padding:.6rem 2rem;font-size:1rem;background:#0b3d6e;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;">
-          &#240;&#376;&#8217;&#190; Simpan Lingkungan <?= $noLingAk ?>
+          &#128190; Simpan Lingkungan <?= $noLingAk ?>
         </button>
       </div>
 
@@ -288,7 +295,7 @@ function lingGetCbChecked($val, $opsi) {
 </div><!-- #panel-lingkungan -->
 
 <script>
-// &#226;&#8221;&#8364;&#226;&#8221;&#8364; Conditional show/hide &#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;
+// &#9472;&#9472; Conditional show/hide &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
 function updateConditionals(triggerEl) {
   const key = triggerEl.name ? triggerEl.name.replace('nilai[','').replace(']','') : triggerEl.dataset.condKey;
   const val  = triggerEl.type === 'radio' ? (triggerEl.checked ? triggerEl.value : '') : triggerEl.value;
@@ -339,7 +346,7 @@ const COND_MAP_LING = <?php
   echo json_encode($condMap);
 ?>;
 
-// &#226;&#8221;&#8364;&#226;&#8221;&#8364; Checkbox group serializer &#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;
+// &#9472;&#9472; Checkbox group serializer &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
 function updateCheckboxGroup(groupKey) {
   const boxes = document.querySelectorAll('[data-cbgroup="'+groupKey+'"]:checked');
   const vals  = Array.from(boxes).map(b=>b.value);
@@ -347,10 +354,10 @@ function updateCheckboxGroup(groupKey) {
   if (hidden) hidden.value = JSON.stringify(vals);
 }
 
-// &#226;&#8221;&#8364;&#226;&#8221;&#8364; Simpan &#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;&#226;&#8221;&#8364;
+// &#9472;&#9472; Simpan &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
 async function simpanLingkungan() {
   const btn = document.getElementById('btnSimpanLing');
-  btn.disabled = true; btn.textContent = '&#226;&#143;&#179; Menyimpan&#226;&#8364;&#166;';
+  btn.disabled = true; btn.textContent = 'Menyimpan…';
 
   const form = document.getElementById('formLingkungan');
   const fd   = new FormData(form);
@@ -394,7 +401,7 @@ async function simpanLingkungan() {
     alert('Gagal: ' + e.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '&#240;&#376;&#8217;&#190; Simpan Lingkungan <?= $noLingAk ?>';
+    btn.textContent = '&#128190; Simpan Lingkungan <?= $noLingAk ?>';
   }
 }
 </script>

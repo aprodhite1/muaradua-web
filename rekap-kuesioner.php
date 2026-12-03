@@ -55,8 +55,8 @@ foreach ($desas as $d) {
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="css/style.css"/>
   <style>
-    body { background: var(--bg-light); font-family: var(--font); }
-    .rk-wrap  { max-width: 1200px; margin: 3rem auto; padding: 0 1.5rem; }
+    body { font-family: var(--font); }
+    .rk-wrap  { max-width: 1200px; margin: 1.5rem auto 0; padding: 0 16px; }
     .rk-header{ 
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); 
       color: #fff; 
@@ -128,11 +128,25 @@ foreach ($desas as $d) {
   </style>
 </head>
 <body>
-<div class="rk-wrap">
-  <div class="rk-header">
-    <h1>📊 Rekap Kuesioner Desa</h1>
-    <p>Kecamatan Muaradua, Kabupaten OKU Selatan &nbsp;|&nbsp; Data Terkumpul dari Seluruh Desa</p>
+<?php $kecPage = 'rekap'; require '_kec_header.php'; ?>
+
+<section class="page-hero page-hero--page" style="background-image:url('css/header_landscape.jpg')">
+  <div class="container page-hero-inner">
+    <nav class="page-hero-crumbs" aria-label="Breadcrumb">
+      <a href="index.php">Kecamatan Muaradua</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Rekap Kuesioner</span>
+    </nav>
+    <h1>Rekap kuesioner kelurahan, tahun <?= $tahunQ ?></h1>
+    <p class="page-hero-lead">Hasil pendataan seluruh kelurahan di Kecamatan Muaradua dalam satu tabel.</p>
   </div>
+  <svg class="page-hero-terrace" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path class="terrace-back"  d="M0,30 C140,22 240,10 380,12 S600,30 720,24 S940,6 1080,8 S1300,22 1440,14 L1440,80 L0,80 Z"/>
+    <path class="terrace-front" d="M0,50 C120,42 200,32 320,32 S520,46 640,42 S860,24 980,26 S1220,42 1440,32 L1440,80 L0,80 Z"/>
+  </svg>
+</section>
+
+<div class="rk-wrap">
 
   <div class="rk-ctrl">
     <strong style="font-size:.9rem;">Tahun:</strong>
@@ -143,7 +157,7 @@ foreach ($desas as $d) {
     <?php if(!$tahunList): ?>
     <span style="color:#aaa;font-size:.85rem;">Belum ada data kuesioner yang diselesaikan.</span>
     <?php endif; ?>
-    <span class="rk-chip" style="margin-left:auto;"><?= count($desas) ?> Desa melaporkan</span>
+    <span class="rk-chip" style="margin-left:auto;"><?= count($desas) ?> kelurahan melaporkan</span>
   </div>
 
   <?php if (!$desas): ?>
@@ -198,7 +212,7 @@ foreach ($desas as $d) {
           ?>
           <td class="<?= $isNum?'num':'' ?>">
             <?php if ($d['nilai'][$p['kode']] !== null && $d['nilai'][$p['kode']] !== ''): ?>
-            <a href="/muaradua-web/muaradua/<?= $d['slug'] ?>/kuesioner.php?tahun=<?=$tahunQ?>&bagian=<?=urlencode($bagianQ)?>"
+            <a href="muaradua/<?= e($d['slug']) ?>/kuesioner.php?tahun=<?=$tahunQ?>&bagian=<?=urlencode($bagianQ)?>"
                style="color:inherit;text-decoration:none;" title="Lihat detail <?= htmlspecialchars($d['nama']) ?>">
               <?= $tampil ?>
             </a>
@@ -223,16 +237,14 @@ foreach ($desas as $d) {
       </div>
 
       <div style="padding:.75rem 1.25rem;font-size:.78rem;color:#888;border-top:1px solid #eee;">
-        Data bersumber dari kuesioner yang telah diselesaikan (status: Selesai) oleh admin masing-masing desa.
-        Klik nilai untuk melihat detail halaman desa.
+        Data bersumber dari kuesioner berstatus selesai yang diisi admin setiap kelurahan.
+        Klik sebuah nilai untuk membuka profil kelurahan tersebut.
       </div>
     </div>
   </div>
   <?php endif; ?>
-
-  <div style="text-align:center;margin:2rem 0;font-size:.82rem;color:#aaa;">
-    <a href="/muaradua-web/" style="color:#0F2944;">← Kembali ke Portal Kecamatan</a>
-  </div>
 </div>
+
+<?php require '_kec_footer.php'; ?>
 </body>
 </html>
