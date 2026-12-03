@@ -346,7 +346,7 @@ function deltaIcon($a, $b) {
                     $lastVal = $raw;
                   }
                   $tampil = fmtVal($raw, $tipe, $p['label']);
-                  $cls = $tampil ? ($isRp ? 'val-rp' : ($isNum ? 'val-num' : 'val-text')) : 'val-empty';
+                  $cls = $tampil !== null ? ($isRp ? 'val-rp' : ($isNum ? 'val-num' : 'val-text')) : 'val-empty';
                 ?>
                 <td class="<?= $cls ?>"><?= $tampil ?? '<span class="val-empty">&#8212;</span>' ?></td>
                 <?php endforeach; ?>

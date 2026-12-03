@@ -265,13 +265,14 @@ $base = desaBaseUrl($slug);
       ['kode'=>'fas_posyandu','label'=>'Posyandu',        'sub'=>'unit',  'color'=>'#DB2777'],
     ];
     $hasSum = false;
-    foreach ($sumKeys as $s) { if (!empty($nilai[$s['kode']])) { $hasSum = true; break; } }
+    $adaNilai = fn($v) => $v !== null && $v !== '';   // 0 tetap dihitung sebagai terisi
+    foreach ($sumKeys as $s) { if ($adaNilai($nilai[$s['kode']] ?? null)) { $hasSum = true; break; } }
     if ($hasSum):
     ?>
     <div class="kq-summary animate-fade-in-up delay-1">
       <?php foreach ($sumKeys as $s):
         $v = $nilai[$s['kode']] ?? null;
-        if (!$v) continue;
+        if (!$adaNilai($v)) continue;
         $disp = is_numeric($v) ? number_format((float)$v, 0, ',', '.') : htmlspecialchars($v);
       ?>
       <div class="kq-sum-card" style="border-color:<?= $s['color'] ?>;">
@@ -346,8 +347,9 @@ $base = desaBaseUrl($slug);
             <td class="td-no"><?= $no++ ?></td>
             <td class="td-lbl"><?= htmlspecialchars($p['label']) ?></td>
             <td class="td-sep">:</td>
-            <td class="td-val <?= $tampil ? $cls : 'empty' ?>">
-              <?php if ($tampil): echo $tampil;
+            <?php /* Pakai !== null: "0" bernilai false di PHP, padahal 0 adalah jawaban sah. */ ?>
+            <td class="td-val <?= $tampil !== null ? $cls : 'empty' ?>">
+              <?php if ($tampil !== null): echo $tampil;
               else: ?><span class="chip-empty">Belum diisi</span><?php endif; ?>
             </td>
           </tr>
