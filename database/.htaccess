@@ -1,0 +1,9 @@
+# Blokir akses web ke skrip migrasi, seed, dan file SQL.
+# Jalankan skrip di folder ini lewat CLI (php database/nama_file.php).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
