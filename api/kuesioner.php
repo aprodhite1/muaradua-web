@@ -6,6 +6,9 @@
  * POST   { desa_id, tahun, nilai:{kode:val,...}, pengisi, jabatan, tanggal, status }
  * DELETE ?desa_id=X&tahun=Y       &#8594; hapus kuesioner tahun tertentu
  */
+error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED & ~E_USER_WARNING & ~E_USER_NOTICE & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 session_start();
 header('Content-Type: application/json');
 

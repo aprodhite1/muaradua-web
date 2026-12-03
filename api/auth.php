@@ -69,13 +69,17 @@ if ($method === 'POST') {
     $_SESSION['admin_desa_slug'] = $admin['desa_slug'];
     $_SESSION['admin_desa_nama'] = $admin['desa_nama'];
 
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    $idx = strpos($scriptName, '/api/');
+    $root = ($idx !== false) ? substr($scriptName, 0, $idx) : '';
+
     echo json_encode([
         'success'    => true,
         'message'    => 'Login berhasil!',
         'nama'       => $admin['nama_lengkap'],
         'desa_nama'  => $admin['desa_nama'],
         'desa_slug'  => $admin['desa_slug'],
-        'redirect'   => '/muaradua-web/muaradua/' . $admin['desa_slug'] . '/admin.php'
+        'redirect'   => $root . '/muaradua/' . $admin['desa_slug'] . '/admin.php'
     ]);
     exit;
 }

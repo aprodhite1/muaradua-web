@@ -1,31 +1,43 @@
-<?php
+﻿<?php
 /**
  * panel_kuesioner_lingkungan.php
  * Di-include dari panel_kuesioner.php ketika $jmlDusun > 0
  * Variabel tersedia: $pdo, $desa, $kHeader, $nilai, $tahunAktif, $jmlDusun
  */
-$soalL    = require dirname(__DIR__, 2) . '/config/kuesioner_lingkungan.php';
-$noLingAk = max(1, (int)($_GET['klingkungan'] ?? 1));
-if ($noLingAk > $jmlDusun) $noLingAk = 1;
-
-// Ambil header lingkungan aktif
-$stL = $pdo->prepare("SELECT * FROM kuesioner_lingkungan WHERE desa_id=? AND tahun=? AND no_lingkungan=? LIMIT 1");
-$stL->execute([$desa['id'], $tahunAktif, $noLingAk]);
-$lHeader = $stL->fetch() ?: null;
-
-// Ambil nilai lingkungan aktif
-$nilaiL = [];
-if ($lHeader) {
-    $stLV = $pdo->prepare("SELECT kode, nilai FROM kuesioner_lingkungan_nilai WHERE lingkungan_id=?");
-    $stLV->execute([$lHeader['id']]);
-    foreach ($stLV->fetchAll() as $r) $nilaiL[$r['kode']] = $r['nilai'];
+if (!isset($soalL) || !is_array($soalL)) {
+    $soalL = require dirname(__DIR__, 2) . '/config/kuesioner_lingkungan.php';
 }
+if (!is_array($soalL)) {
+    $soalL = [];
+}
+if (!isset($jmlDusun)) { $jmlDusun = 0; }
+if (!isset($tahunAktif)) { $tahunAktif = (int)($_GET['ktahun'] ?? date('Y')); }
+if (!isset($noLingAk)) { $noLingAk = max(1, (int)($_GET['klingkungan'] ?? 1)); }
+$noLingAk = max(1, (int)$noLingAk);
+if ((int)$jmlDusun > 0 && $noLingAk > (int)$jmlDusun) { $noLingAk = 1; }
 
-// Ambil status semua lingkungan
-$stAll = $pdo->prepare("SELECT no_lingkungan, status, nama_lingkungan FROM kuesioner_lingkungan WHERE desa_id=? AND tahun=? ORDER BY no_lingkungan");
-$stAll->execute([$desa['id'], $tahunAktif]);
+$lHeader = null;
+$nilaiL = [];
 $statusLingkungan = [];
-foreach ($stAll->fetchAll() as $r) $statusLingkungan[$r['no_lingkungan']] = $r;
+
+if (is_object($pdo) && method_exists($pdo, 'prepare') && is_array($desa) && isset($desa['id'])) {
+    // Ambil header lingkungan aktif
+    $stL = $pdo->prepare("SELECT * FROM kuesioner_lingkungan WHERE desa_id=? AND tahun=? AND no_lingkungan=? LIMIT 1");
+    $stL->execute([$desa['id'], $tahunAktif, $noLingAk]);
+    $lHeader = $stL->fetch() ?: null;
+
+    // Ambil nilai lingkungan aktif
+    if ($lHeader) {
+        $stLV = $pdo->prepare("SELECT kode, nilai FROM kuesioner_lingkungan_nilai WHERE lingkungan_id=?");
+        $stLV->execute([$lHeader['id']]);
+        foreach ($stLV->fetchAll() as $r) $nilaiL[$r['kode']] = $r['nilai'];
+    }
+
+    // Ambil status semua lingkungan
+    $stAll = $pdo->prepare("SELECT no_lingkungan, status, nama_lingkungan FROM kuesioner_lingkungan WHERE desa_id=? AND tahun=? ORDER BY no_lingkungan");
+    $stAll->execute([$desa['id'], $tahunAktif]);
+    foreach ($stAll->fetchAll() as $r) $statusLingkungan[$r['no_lingkungan']] = $r;
+}
 
 // Helper: render nilai checkbox_group dari JSON string
 function lingGetCbChecked($val, $opsi) {
@@ -73,9 +85,9 @@ function lingGetCbChecked($val, $opsi) {
 
     <!-- Kop -->
     <div style="border-bottom:4px double #000;padding-bottom:8px;margin-bottom:14px;text-align:center;">
-      <div style="font-size:2rem;">&#240;&#376;&#8220;&#141;</div>
+      <div style="font-size:2rem;"></div>
       <h1 style="font-size:13pt;margin:4px 0 2px;text-transform:uppercase;font-weight:700;">KUESIONER PENDATAAN POTENSI TINGKAT LINGKUNGAN</h1>
-      <p style="font-size:9.5pt;margin:0;">Desa <?= e($desa['nama']) ?> &#194;&#183; Kecamatan Muaradua &#194;&#183; Kabupaten OKU Selatan &#194;&#183; Tahun <?= $tahunAktif ?></p>
+      <p style="font-size:9.5pt;margin:0;">Desa <?= e($desa['nama']) ?>  Kecamatan Muaradua  Kabupaten OKU Selatan  Tahun <?= $tahunAktif ?></p>
     </div>
 
     <!-- Judul -->
@@ -83,7 +95,7 @@ function lingGetCbChecked($val, $opsi) {
       <h2 style="font-size:13pt;font-weight:700;text-transform:uppercase;margin:0 0 3px;text-decoration:underline;">
         LINGKUNGAN <?= $noLingAk ?>
         <?php if ($lHeader && $lHeader['nama_lingkungan']): ?>
-          &#226;&#8364;&#8221; <?= htmlspecialchars($lHeader['nama_lingkungan']) ?>
+           <?= htmlspecialchars($lHeader['nama_lingkungan']) ?>
         <?php endif; ?>
       </h2>
       <?php if ($lHeader): ?>
@@ -351,16 +363,25 @@ async function simpanLingkungan() {
     }
   }
 
+  const apiUrl = new URL('../../api/kuesioner_lingkungan.php', window.location.href).toString();
+
   try {
-    const r = await fetch(BASE + '/api/kuesioner_lingkungan.php', {
+    const r = await fetch(apiUrl, {
       method: 'POST',
       headers: { 'Content-Type':'application/json' },
       credentials: 'same-origin',
       body: JSON.stringify(payload)
     });
-    const d = await r.json();
+    let d = null;
+    let responseText = '';
+    try {
+      responseText = await r.text();
+      d = responseText ? JSON.parse(responseText) : { success: false, message: 'Respons server kosong.' };
+    } catch (parseErr) {
+      d = { success: false, message: responseText || 'Respons server bukan JSON yang valid.' };
+    }
     const msgEl = document.getElementById('msg-lingkungan');
-    msgEl.textContent = d.message;
+    msgEl.textContent = d.message || 'Terjadi kesalahan.';
     msgEl.style.display = 'block';
     msgEl.style.background = d.success ? '#D1FAE5' : '#FEE2E2';
     msgEl.style.color = d.success ? '#065F46' : '#991B1B';

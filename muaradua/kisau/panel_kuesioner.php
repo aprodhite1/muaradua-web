@@ -148,20 +148,27 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
       <?php endforeach; ?>
     </div>
 
-    <!-- Tahun baru -->
-    <div style="margin-left:auto;display:flex;gap:.5rem;align-items:center;">
+    <!-- Tahun baru + Download -->
+    <div style="margin-left:auto;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
       <div class="kues-add-year-form">
         <input type="number" id="inputTahunBaru" value="<?= date('Y') ?>"
                min="2020" max="2099" placeholder="Tahun"/>
         <button class="btn btn-outline btn-sm" onclick="bukaKuesionerBaru()">&#65291; Tahun Baru</button>
       </div>
-      <button class="btn btn-outline btn-sm" onclick="window.print()">&#128424;&#65039; Cetak</button>
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAktif ?>&format=excel"
+         class="btn btn-outline btn-sm" style="background:#16a34a;color:#fff;border-color:#16a34a;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;"
+         title="Download Excel (CSV)">&#128190; Excel</a>
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAktif ?>&format=pdf"
+         target="_blank"
+         class="btn btn-outline btn-sm" style="background:#dc2626;color:#fff;border-color:#dc2626;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;"
+         title="Download PDF / Cetak Dokumen">&#128196; PDF</a>
       <?php if($kHeader): ?>
       <button class="btn btn-danger btn-sm"
               onclick="if(confirm('Hapus kuesioner tahun <?=$tahunAktif?>?')) hapusKuesioner(<?=$tahunAktif?>)">&#128465;&#65039; Hapus</button>
       <?php endif; ?>
     </div>
   </div>
+
 
   <div id="msg-kuesioner" class="success-msg" style="max-width:820px;margin:0 auto .75rem;font-family:Arial,sans-serif;"></div>
 
@@ -313,11 +320,8 @@ $getN = fn($k) => $nilai[$k] !== null && $nilai[$k] !== '' ? $nilai[$k] : '';
 </div><!-- #panel-kuesioner -->
 
 <?php
-// &#9472;&#9472; Tampilkan kuesioner lingkungan jika jumlah dusun > 0 &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-$jmlDusun = (int)($nilai['b6_jml_dusun'] ?? 0);
-if ($kHeader && $jmlDusun > 0):
-  require __DIR__ . '/panel_kuesioner_lingkungan.php';
-endif;
+// Kuesioner lingkungan ditangani oleh panel_kuesioner_satu_lingkungan.php
+// yang di-include via loop di admin.php — jangan di-include lagi di sini.
 ?>
 
 <script>
@@ -341,15 +345,23 @@ async function simpanKuesioner() {
     }
   }
 
+  const apiUrl = new URL('../../api/kuesioner.php', window.location.href).toString();
+
   try {
-    const r = await fetch(BASE + '/api/kuesioner.php', {
+    const r = await fetch(apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       body: JSON.stringify(payload)
     });
-    const d = await r.json();
-    showMsg('kuesioner', d.message, d.success);
+    let d = null;
+    try {
+      d = await r.json();
+    } catch (parseErr) {
+      const txt = await r.text();
+      d = { success: false, message: txt || 'Respons server bukan JSON yang valid.' };
+    }
+    showMsg('kuesioner', d.message || 'Terjadi kesalahan.', d.success);
     if (d.success && payload.status === 'selesai') {
       setTimeout(() => location.reload(), 1200);
     } else if (d.success) {
@@ -390,10 +402,16 @@ function bukaKuesionerBaru() {
 }
 
 async function hapusKuesioner(tahun) {
-  const r = await fetch(BASE + '/api/kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=' + tahun,
-    { method: 'DELETE', credentials: 'same-origin' });
-  const d = await r.json();
-  showMsg('kuesioner', d.message, d.success);
+  const apiUrl = new URL('../../api/kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=' + tahun, window.location.href).toString();
+  const r = await fetch(apiUrl, { method: 'DELETE', credentials: 'same-origin' });
+  let d = null;
+  try {
+    d = await r.json();
+  } catch (parseErr) {
+    const txt = await r.text();
+    d = { success: false, message: txt || 'Respons server bukan JSON yang valid.' };
+  }
+  showMsg('kuesioner', d.message || 'Terjadi kesalahan.', d.success);
   if (d.success) setTimeout(() => location.href = '?ktahun=' + new Date().getFullYear(), 1000);
 }
 </script>

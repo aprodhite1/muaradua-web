@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mysql",
+      "runtimeExecutable": "C:/xampp/mysql/bin/mysqld.exe",
+      "runtimeArgs": ["--defaults-file=C:/xampp/mysql/bin/my.ini", "--standalone"],
+      "port": 3306
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": ["-S", "localhost:8080", "-t", "."],
+      "port": 8080
+    }
+  ]
+}

@@ -41,8 +41,8 @@ $katIcon = [
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Data Desa &#8211; <?= e($desa['nama']) ?> | Kecamatan Muaradua</title>
-  <meta name="description" content="Data statistik Desa <?= e($desa['nama']) ?>, Kecamatan Muaradua, OKU Selatan."/>
+  <title>Data Kelurahan &#8211; <?= e($desa['nama']) ?> | Kecamatan Muaradua</title>
+  <meta name="description" content="Data statistik Kelurahan <?= e($desa['nama']) ?>, Kecamatan Muaradua, OKU Selatan."/>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
     /* ====== DATA PAGE LAYOUT ====== */
@@ -156,9 +156,9 @@ $katIcon = [
   <!-- HERO -->
   <section class="data-hero">
     <div class="container">
-      <div class="badge-pill">&#128202; Data Desa</div>
-      <h1>Data Statistik Desa <?= e($desa['nama']) ?></h1>
-      <p>Data kependudukan dan informasi desa yang dikelola secara transparan dan terbuka.</p>
+      <div class="badge-pill">&#128202; Data Kelurahan</div>
+      <h1>Data Statistik Kelurahan <?= e($desa['nama']) ?></h1>
+      <p>Data kependudukan dan informasi kelurahan yang dikelola secara transparan dan terbuka.</p>
     </div>
   </section>
 
@@ -276,7 +276,20 @@ $katIcon = [
                   <?php if(empty($tbl['rows'])): ?>
                   <tr><td colspan="<?= count($tbl['headers']) ?>" class="empty-state">Belum ada data baris.</td></tr>
                   <?php else: foreach($tbl['rows'] as $row): ?>
-                  <tr><?php foreach($row as $cell): ?><td><?= e($cell) ?></td><?php endforeach; ?></tr>
+                  <tr>
+                    <?php foreach($row as $cell):
+                      if ($cell === null) continue;
+                      if (is_array($cell)) {
+                        $val = $cell['v'] ?? '';
+                        $cs  = (int)($cell['cs'] ?? 1);
+                        $rs  = (int)($cell['rs'] ?? 1);
+                        $attr = ($cs > 1 ? ' colspan="'.$cs.'"' : '') . ($rs > 1 ? ' rowspan="'.$rs.'"' : '');
+                        echo '<td'.$attr.'>'.e($val).'</td>';
+                      } else {
+                        echo '<td>'.e($cell).'</td>';
+                      }
+                    endforeach; ?>
+                  </tr>
                   <?php endforeach; endif; ?>
                 </tbody>
               </table>

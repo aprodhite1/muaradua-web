@@ -143,8 +143,15 @@ function fmtLVal($val, $tipe) {
       <div style="font-size:1.1rem;font-weight:800;color:#1e40af;"><?= htmlspecialchars($namaLing) ?></div>
       <div style="font-size:.85rem;color:#3b82f6;">Tahun <?= $tahun ?> &#183; Desa <?= e($desa['nama']) ?></div>
     </div>
-    <div style="margin-left:auto;text-align:right;">
-      <span style="background:#d1fae5;color:#065f46;border-radius:8px;padding:.3rem .75rem;font-size:.78rem;font-weight:700;">&#9989; Data Selesai</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+      <span style="background:#d1fae5;color:#065f46;border-radius:8px;padding:.35rem .75rem;font-size:.78rem;font-weight:700;">&#9989; Data Selesai</span>
+      <a href="../../api/download_kuesioner.php?desa_id=<?=(int)$desa['id']?>&tahun=<?=$tahun?>&no=<?=$noAk?>&format=ling_excel"
+         class="btn btn-sm" style="background:#16a34a;color:#fff;border:none;padding:.35rem .8rem;border-radius:6px;font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download Excel (CSV)">&#128190; Download Excel</a>
+      <a href="../../api/download_kuesioner.php?desa_id=<?=(int)$desa['id']?>&tahun=<?=$tahun?>&no=<?=$noAk?>&format=ling_pdf"
+         target="_blank"
+         class="btn btn-sm" style="background:#dc2626;color:#fff;border:none;padding:.35rem .8rem;border-radius:6px;font-size:.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download PDF / Cetak">&#128196; Download PDF</a>
     </div>
   </div>
 
@@ -212,6 +219,6 @@ function fmtLVal($val, $tipe) {
 <?php endif; ?>
 </div><!-- .ling-body -->
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php if (file_exists(__DIR__ . '/footer.php')) { include __DIR__ . '/footer.php'; } ?>
 </body>
 </html>

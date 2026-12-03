@@ -70,13 +70,13 @@ $base = desaBaseUrl($slug);
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Profil Desa <?= e($desa['nama']) ?> <?= $tahunQ ?> &#8212; Kecamatan Muaradua</title>
-  <meta name="description" content="Data profil dan potensi Desa <?= e($desa['nama']) ?> tahun <?= $tahunQ ?>, Kecamatan Muaradua, OKU Selatan."/>
+  <title>Profil Kelurahan <?= e($desa['nama']) ?> <?= $tahunQ ?> &#8212; Kecamatan Muaradua</title>
+  <meta name="description" content="Data profil dan potensi Kelurahan <?= e($desa['nama']) ?> tahun <?= $tahunQ ?>, Kecamatan Muaradua, OKU Selatan."/>
   <link rel="stylesheet" href="../../css/style.css"/>
   <style>
     body { background:#F4F7FB; }
 
-    /* &#9472;&#9472; PAGE HERO &#9472;&#9472; */
+    /* ── PAGE HERO ── */
     .kq-hero {
       background: linear-gradient(135deg,#0F2944 0%,#1a5276 60%,#2471a3 100%);
       color:#fff; padding:2.5rem 0 4rem; position:relative; overflow:hidden;
@@ -90,7 +90,7 @@ $base = desaBaseUrl($slug);
     .kq-hero p  { color:rgba(255,255,255,.8); font-size:.9rem; }
     .kq-hero-wave { position:absolute; bottom:-1px; left:0; width:100%; line-height:0; z-index:2; }
 
-    /* &#9472;&#9472; YEAR TABS &#9472;&#9472; */
+    /* ── YEAR TABS ── */
     .kq-year-bar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-bottom:1.75rem; }
     .kq-ytab {
       padding:.35rem 1.1rem; border-radius:20px; font-size:.83rem; font-weight:600;
@@ -99,10 +99,10 @@ $base = desaBaseUrl($slug);
     }
     .kq-ytab:hover,.kq-ytab.active { background:#1a3a5c; color:#fff; }
 
-    /* &#9472;&#9472; LAYOUT &#9472;&#9472; */
+    /* ── LAYOUT ── */
     .kq-layout { display:grid; grid-template-columns:260px 1fr; gap:1.5rem; align-items:start; padding:2rem 0 3rem; }
 
-    /* &#9472;&#9472; SIDEBAR &#9472;&#9472; */
+    /* ── SIDEBAR ── */
     .kq-sidebar { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); overflow:hidden; position:sticky; top:80px; }
     .kq-sidebar-head {
       background:linear-gradient(135deg,#0F2944,#1a5276); color:#fff;
@@ -124,7 +124,7 @@ $base = desaBaseUrl($slug);
     }
     .kq-nav-item.active .kq-nav-prog { background:#0F2944; color:#fff; }
 
-    /* &#9472;&#9472; CONTENT AREA &#9472;&#9472; */
+    /* ── CONTENT AREA ── */
     .kq-content-wrap { min-width:0; }
 
     /* Kosong/tidak ada data */
@@ -134,7 +134,7 @@ $base = desaBaseUrl($slug);
     }
     .kq-empty-icon { font-size:3.5rem; margin-bottom:1rem; }
 
-    /* &#9472;&#9472; SECTION CARD &#9472;&#9472; */
+    /* ── SECTION CARD ── */
     .kq-section-card {
       background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07);
       overflow:hidden; margin-bottom:1.25rem;
@@ -151,7 +151,7 @@ $base = desaBaseUrl($slug);
       padding:.2rem .65rem; border-radius:12px; font-weight:600;
     }
 
-    /* &#9472;&#9472; DATA TABLE &#9472;&#9472; */
+    /* ── DATA TABLE ── */
     .kq-data-table { width:100%; border-collapse:collapse; }
     .kq-data-table tr:nth-child(even) td { background:#f8fafe; }
     .kq-data-table td { padding:.7rem 1.25rem; border-bottom:1px solid #eef2f7; vertical-align:top; font-size:.875rem; }
@@ -164,7 +164,7 @@ $base = desaBaseUrl($slug);
     .td-val.number { color:#1a5276; }
     .td-val.currency { color:#059669; }
 
-    /* &#9472;&#9472; SUMMARY STATS STRIP &#9472;&#9472; */
+    /* ── SUMMARY STATS STRIP ── */
     .kq-summary {
       display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
       gap:1rem; margin-bottom:1.5rem;
@@ -179,7 +179,7 @@ $base = desaBaseUrl($slug);
     .kq-sum-card .value { font-size:1.3rem; font-weight:800; color:#111; line-height:1.2; }
     .kq-sum-card .sub   { font-size:.72rem; color:#aaa; margin-top:.15rem; }
 
-    /* &#9472;&#9472; METADATA FOOTER &#9472;&#9472; */
+    /* ── METADATA FOOTER ── */
     .kq-meta-bar {
       background:#fff; border-radius:10px; padding:.85rem 1.25rem;
       box-shadow:0 2px 8px rgba(0,0,0,.06); display:flex; align-items:center;
@@ -188,10 +188,10 @@ $base = desaBaseUrl($slug);
     .kq-meta-bar strong { color:#333; }
     .kq-badge-selesai { background:#D1FAE5; color:#065F46; padding:.2rem .65rem; border-radius:12px; font-weight:700; font-size:.75rem; }
 
-    /* &#9472;&#9472; NO-DATA CHIP &#9472;&#9472; */
+    /* ── NO-DATA CHIP ── */
     .chip-empty { display:inline-block; background:#f5f5f5; color:#bbb; padding:.15rem .55rem; border-radius:8px; font-size:.75rem; }
 
-    /* &#9472;&#9472; SUB-SECTION &#9472;&#9472; */
+    /* ── SUB-SECTION ── */
     .kq-subsec {
       background:#EEF3FA; border-left:4px solid #1a5276; padding:.45rem 1.25rem;
       font-size:.78rem; font-weight:700; color:#1a3a5c; text-transform:uppercase;
@@ -222,9 +222,9 @@ $base = desaBaseUrl($slug);
     <div class="kq-hero-inner animate-fade-in-up">
       <div class="kq-hero-icon"><?= e($desa['emoji']) ?></div>
       <div>
-        <div class="eyebrow" style="color:rgba(255,255,255,.7);margin-bottom:.4rem;">&#128203; Profil & Potensi Desa</div>
-        <h1>Desa <?= e($desa['nama']) ?></h1>
-        <p>Data potensi dan kondisi desa tahun <?= $tahunQ ?> &#183; Kecamatan Muaradua, OKU Selatan</p>
+        <div class="eyebrow" style="color:rgba(255,255,255,.7);margin-bottom:.4rem;">&#128203; Profil & Potensi Kelurahan</div>
+        <h1>Kelurahan <?= e($desa['nama']) ?></h1>
+        <p>Data potensi dan kondisi kelurahan tahun <?= $tahunQ ?> &#183; Kecamatan Muaradua, OKU Selatan</p>
       </div>
     </div>
   </div>

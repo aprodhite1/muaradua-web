@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * api/kuesioner_lingkungan.php
  * GET  ?desa_id=&tahun=&no_lingkungan= &#8594; ambil data satu lingkungan
@@ -6,6 +6,9 @@
  * DELETE ?desa_id=&tahun=&no=          &#8594; hapus data satu lingkungan
  */
 require_once '../config/db.php';
+error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED & ~E_USER_WARNING & ~E_USER_NOTICE & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 session_start();
 header('Content-Type: application/json');
 

@@ -212,6 +212,6 @@ function fmtLVal($val, $tipe) {
 <?php endif; ?>
 </div><!-- .ling-body -->
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php if (file_exists(__DIR__ . '/footer.php')) { include __DIR__ . '/footer.php'; } ?>
 </body>
 </html>

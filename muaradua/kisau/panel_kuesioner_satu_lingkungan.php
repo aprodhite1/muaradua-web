@@ -47,8 +47,14 @@ if (!function_exists('cbChecked')) {
       <?= $lHdr['status']==='selesai'?'&#9989; Selesai':'&#9999;&#65039; Draft' ?>
     </span>
     <?php endif; ?>
-    <div style="margin-left:auto;display:flex;gap:.5rem;">
-      <button onclick="window.print()" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;padding:.4rem .8rem;border-radius:6px;cursor:pointer;font-size:.82rem;">&#128424;&#65039; Cetak</button>
+    <div style="margin-left:auto;display:flex;gap:.5rem;align-items:center;">
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAdmin ?>&no=<?= $noLingAk ?>&format=ling_excel"
+         class="btn btn-sm" style="background:#16a34a;color:#fff;border:none;padding:.4rem .8rem;border-radius:6px;text-decoration:none;font-size:.82rem;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download Excel (CSV)">&#128190; Excel</a>
+      <a href="../../api/download_kuesioner.php?desa_id=<?= (int)$desa['id'] ?>&tahun=<?= $tahunAdmin ?>&no=<?= $noLingAk ?>&format=ling_pdf"
+         target="_blank"
+         class="btn btn-sm" style="background:#dc2626;color:#fff;border:none;padding:.4rem .8rem;border-radius:6px;text-decoration:none;font-size:.82rem;display:inline-flex;align-items:center;gap:.3rem;font-family:sans-serif;"
+         title="Download PDF / Cetak Dokumen">&#128196; PDF</a>
     </div>
   </div>
 
@@ -262,16 +268,16 @@ if (!function_exists('cbChecked')) {
 </div><!-- #panel-lingkungan-N -->
 
 <script>
-// Conditional logic untuk lingkungan <?= $noLingAk ?>
+// COND_MAP untuk lingkungan <?= $noLingAk ?>
 const COND_MAP_<?= $noLingAk ?> = <?php
   $cm = [];
   foreach ($soalL as $blk => $items) {
     foreach ($items as $item) {
       if (!empty($item['conditional'])) {
         $cm[preg_replace('/[^a-z0-9]/','', $item['kode'])] = [
-          'rowId'    => 'rl'.$noLingAk.'-'.preg_replace('/[^a-z0-9]/','', $item['kode']),
-          'condKey'  => explode(':', $item['conditional'])[0],
-          'condVal'  => explode(':', $item['conditional'])[1],
+          'rowId'   => 'rl'.$noLingAk.'-'.preg_replace('/[^a-z0-9]/','', $item['kode']),
+          'condKey' => explode(':', $item['conditional'])[0],
+          'condVal' => explode(':', $item['conditional'])[1],
         ];
       }
     }
@@ -293,6 +299,11 @@ function slCondCheck<?= $noLingAk ?>(el, changedKey) {
     }
   });
 }
+</script>
+
+<?php if ($noLingAk === 1): // Fungsi global hanya dideklarasikan SEKALI ?>
+<script>
+// &#9472;&#9472; Fungsi shared (dideklarasikan 1x untuk semua lingkungan) &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
 
 function cbSync(cb) {
   const hidId  = cb.dataset.cbg;
@@ -318,16 +329,25 @@ async function simpanSatuLing(n) {
     }
   }
 
+  const apiUrl = new URL('../../api/kuesioner_lingkungan.php', window.location.href).toString();
+
   try {
-    const r = await fetch(BASE + '/api/kuesioner_lingkungan.php', {
+    const r = await fetch(apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       body: JSON.stringify(payload)
     });
-    const d = await r.json();
+    let d = null;
+    let responseText = '';
+    try {
+      responseText = await r.text();
+      d = responseText ? JSON.parse(responseText) : { success: false, message: 'Respons server kosong.' };
+    } catch (parseErr) {
+      d = { success: false, message: responseText || 'Respons server bukan JSON yang valid.' };
+    }
     const msg = document.getElementById('msg-lingkungan-' + n);
-    msg.textContent = (d.success ? '&#9989; ' : '&#9888;&#65039; ') + d.message;
+    msg.textContent = (d.success ? '&#9989; ' : '&#9888;&#65039; ') + (d.message || 'Terjadi kesalahan.');
     msg.style.display    = 'block';
     msg.style.background = d.success ? '#D1FAE5' : '#FEF2F2';
     msg.style.color      = d.success ? '#065F46' : '#B91C1C';
@@ -347,3 +367,5 @@ async function simpanSatuLing(n) {
   }
 }
 </script>
+<?php endif; ?>
+

@@ -1,11 +1,16 @@
 <?php
 /**
  * api/foto.php
- * CRUD foto desa &#8212; hanya admin yang sedang login bisa upload/hapus
+ * CRUD foto desa — hanya admin yang sedang login bisa upload/hapus
  */
+error_reporting(0);
+ini_set('display_errors', '0');
+ob_start();
+
 require_once '../config/db.php';
 require_once '../config/helpers.php';
 
+if (ob_get_length()) ob_clean();
 header('Content-Type: application/json');
 
 $method = $_SERVER['REQUEST_METHOD'];

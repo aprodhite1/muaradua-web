@@ -16,10 +16,10 @@ if (isset($_GET['logout'])) {
     header('Location: login.php'); exit;
 }
 
-// Ambil data untuk dashboard
-$totalPenduduk = $pdo->prepare("SELECT IFNULL(SUM(total),0) FROM penduduk WHERE desa_id=?"); $totalPenduduk->execute([$desa['id']]); $totalPenduduk = $totalPenduduk->fetchColumn();
-$totalInfografis = $pdo->prepare("SELECT COUNT(*) FROM infografis WHERE desa_id=?"); $totalInfografis->execute([$desa['id']]); $totalInfografis = $totalInfografis->fetchColumn();
-$totalPengumuman = $pdo->prepare("SELECT COUNT(*) FROM pengumuman WHERE desa_id=? AND aktif=1"); $totalPengumuman->execute([$desa['id']]); $totalPengumuman = $totalPengumuman->fetchColumn();
+// &#9472;&#9472; Dashboard counts &#9472;&#9472;
+$totalBerita     = $pdo->prepare("SELECT COUNT(*) FROM berita     WHERE desa_id=?"); $totalBerita->execute([$desa['id']]);     $totalBerita    = $totalBerita->fetchColumn();
+$totalInfografis = $pdo->prepare("SELECT COUNT(*) FROM infografis WHERE desa_id=?"); $totalInfografis->execute([$desa['id']]); $totalInfografis= $totalInfografis->fetchColumn();
+$totalFotoDb     = $pdo->prepare("SELECT COUNT(*) FROM foto_desa  WHERE desa_id=?"); $totalFotoDb->execute([$desa['id']]);     $totalFotoDb    = $totalFotoDb->fetchColumn();
 // Data tabel dinamis
 $dataTabel = $pdo->prepare("SELECT id,kategori,judul,created_at FROM data_tabel WHERE desa_id=? ORDER BY kategori,created_at DESC"); $dataTabel->execute([$desa['id']]); $dataTabel=$dataTabel->fetchAll();
 $totalDataTabel = count($dataTabel);
@@ -27,10 +27,9 @@ $totalDataTabel = count($dataTabel);
 $fotoData = $pdo->prepare("SELECT id, judul, filename, urutan FROM foto_desa WHERE desa_id=? ORDER BY urutan ASC, id ASC"); $fotoData->execute([$desa['id']]); $fotoData=$fotoData->fetchAll();
 $totalFoto = count($fotoData);
 
-// Data tabel per menu
-$pendudukData   = $pdo->prepare("SELECT * FROM penduduk    WHERE desa_id=? ORDER BY rw,rt"); $pendudukData->execute([$desa['id']]); $pendudukData=$pendudukData->fetchAll();
-$infografisData = $pdo->prepare("SELECT * FROM infografis  WHERE desa_id=? ORDER BY created_at DESC"); $infografisData->execute([$desa['id']]); $infografisData=$infografisData->fetchAll();
-$pengumumanData = $pdo->prepare("SELECT * FROM pengumuman  WHERE desa_id=? ORDER BY tanggal DESC"); $pengumumanData->execute([$desa['id']]); $pengumumanData=$pengumumanData->fetchAll();
+// &#9472;&#9472; Panel data &#9472;&#9472;
+$infografisData = $pdo->prepare("SELECT * FROM infografis WHERE desa_id=? ORDER BY created_at DESC"); $infografisData->execute([$desa['id']]); $infografisData=$infografisData->fetchAll();
+$beritaData     = $pdo->prepare("SELECT * FROM berita     WHERE desa_id=? ORDER BY tanggal DESC, id DESC LIMIT 50"); $beritaData->execute([$desa['id']]); $beritaData=$beritaData->fetchAll();
 
 // &#9472;&#9472; Data lingkungan: ambil jumlah dusun dari kuesioner terakhir &#9472;&#9472;
 $tahunAdmin  = (int)(isset($_GET['ktahun']) ? $_GET['ktahun'] : date('Y'));
@@ -90,20 +89,20 @@ if ($jmlDusunAdmin > 0) {
   <aside class="admin-sidebar">
     <div class="admin-sidebar-brand">
       <div class="admin-sidebar-brand-icon"><?= e($desa['emoji']) ?></div>
-      <div><h3>Dashboard Admin</h3><span>Desa <?= e($desa['nama']) ?></span></div>
+      <div><h3>Dashboard Admin</h3><span>Kelurahan <?= e($desa['nama']) ?></span></div>
     </div>
         <nav class="admin-sidebar-menu">
       <div class="admin-menu-label">Menu Utama</div>
       <a href="#" class="active" onclick="showPanel('dashboard',this)">&#127968; Dashboard</a>
-      <div class="admin-menu-label">Data Desa</div>
-      <a href="#" onclick="showPanel('penduduk',this)">&#128101; Data Penduduk</a>
-      <a href="#" onclick="showPanel('datadesa',this)">&#128203; Kelola Data Desa</a>
+      <div class="admin-menu-label">Data Kelurahan</div>
+      <a href="#" onclick="showPanel('infodesa',this)">&#127963; Info Kelurahan</a>
+      <a href="#" onclick="showPanel('datadesa',this)">&#128203; Kelola Data Kelurahan</a>
       <div class="admin-menu-label">Konten</div>
       <a href="#" onclick="showPanel('infografis',this)">&#128200; Kelola Infografis</a>
-      <a href="#" onclick="showPanel('pengumuman',this)">&#128226; Pengumuman</a>
-      <a href="#" onclick="showPanel('foto',this)">&#128247; Foto Desa</a>
+      <a href="#" onclick="showPanel('berita',this)">&#128240; Berita Kelurahan</a>
+      <a href="#" onclick="showPanel('foto',this)">&#128247; Foto Kelurahan</a>
       <div class="admin-menu-label">Kuesioner</div>
-      <a href="#" onclick="showPanel('kuesioner',this)">&#128221; Kuesioner Desa</a>
+      <a href="#" onclick="showPanel('kuesioner',this)">&#128221; Kuesioner Kelurahan</a>
       <?php if ($jmlDusunAdmin > 0): ?>
       <a href="#" onclick="showPanel('lingkungan-list',this)" style="font-weight:600;">
         &#127960; Kuesioner Dusun/Lingkungan
@@ -132,7 +131,7 @@ if ($jmlDusunAdmin > 0) {
   <div class="admin-main">
     <!-- TOP BAR -->
     <div class="admin-topbar">
-      <h4>Dashboard Admin &mdash; Desa <?= e($desa['nama']) ?></h4>
+      <h4>Dashboard Admin &mdash; Kelurahan <?= e($desa['nama']) ?></h4>
       <div class="admin-topbar-right">
         <a href="index.php" target="_blank" style="font-size:.82rem;color:var(--primary);">&#127760; Lihat Website</a>
         <div class="admin-avatar"><?= strtoupper(substr($adminNama,0,1)) ?></div>
@@ -147,69 +146,75 @@ if ($jmlDusunAdmin > 0) {
       <div id="panel-dashboard" class="admin-panel active animate-fade-in-up">
         <h3 style="margin-bottom:1.25rem;">&#127968; Selamat Datang, <?= e($adminNama) ?>!</h3>
         <div class="admin-stats">
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#EEF3FA">&#128101;</div><div class="admin-stat-info"><h5>Total Penduduk</h5><div class="val"><?= fmtNum($totalPenduduk) ?></div></div></div>
           <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FFF8EE">&#128200;</div><div class="admin-stat-info"><h5>Infografis</h5><div class="val"><?= $totalInfografis ?></div></div></div>
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F0FFF4">&#128226;</div><div class="admin-stat-info"><h5>Pengumuman Aktif</h5><div class="val"><?= $totalPengumuman ?></div></div></div>
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F5F0FF">&#128203;</div><div class="admin-stat-info"><h5>Tabel Data Desa</h5><div class="val"><?= $totalDataTabel ?></div></div></div>
-          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FFF0F8">&#128247;</div><div class="admin-stat-info"><h5>Foto Desa</h5><div class="val"><?= $totalFoto ?></div></div></div>
-        </div>
-        <div class="admin-stats" style="margin-bottom:1.75rem;">
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F0FFF4">&#128240;</div><div class="admin-stat-info"><h5>Berita</h5><div class="val"><?= $totalBerita ?></div></div></div>
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#F5F0FF">&#128203;</div><div class="admin-stat-info"><h5>Tabel Data Kelurahan</h5><div class="val"><?= $totalDataTabel ?></div></div></div>
+          <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FFF0F8">&#128247;</div><div class="admin-stat-info"><h5>Foto Kelurahan</h5><div class="val"><?= $totalFoto ?></div></div></div>
           <div class="admin-stat-card"><div class="admin-stat-icon" style="background:#E8F5E9">&#128221;</div><div class="admin-stat-info"><h5>Kuesioner <?= date('Y') ?></h5><div class="val"><?php
 $cekKues = $pdo->prepare("SELECT status FROM kuesioner WHERE desa_id=? AND tahun=? LIMIT 1");
 $cekKues->execute([$desa['id'], date('Y')]);
 $kuesStatus = $cekKues->fetchColumn();
-if ($kuesStatus === 'selesai') echo '<span style="color:#059669;font-size:.9rem;">&#166; Selesai</span>';
-elseif ($kuesStatus === 'draft') echo '<span style="color:#D97706;font-size:.9rem;"> Draft</span>';
+if ($kuesStatus === 'selesai') echo '<span style="color:#059669;font-size:.9rem;">&#9989; Selesai</span>';
+elseif ($kuesStatus === 'draft') echo '<span style="color:#D97706;font-size:.9rem;">&#9999; Draft</span>';
 else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
 ?></div></div></div>
-        </div><!-- /admin-stats kuesioner -->
-        <div class="card">
+        </div>
+        <div class="card" style="margin-top:1.25rem;">
           <div class="card-header">&#128203; Aksi Cepat</div>
           <div class="card-body" style="display:flex;gap:1rem;flex-wrap:wrap;">
-            <button class="btn" onclick="showPanel('penduduk',null)">&#128101; Kelola Penduduk</button>
-            <button class="btn btn-outline" onclick="showPanel('infografis',null)">&#128200; Tambah Infografis</button>
-            <button class="btn btn-outline" onclick="showPanel('pengumuman',null)">&#128226; Tambah Pengumuman</button>
+            <button class="btn" onclick="showPanel('infodesa',null)">&#127963; Info Kelurahan</button>
+            <button class="btn btn-outline" onclick="showPanel('infografis',null)">&#128200; Infografis</button>
+            <button class="btn btn-outline" onclick="showPanel('berita',null)">&#128240; Berita</button>
             <button class="btn btn-outline" onclick="showPanel('foto',null)">&#128247; Upload Foto</button>
-            <button class="btn btn-outline" onclick="showPanel('kuesioner',null)">&#128221; Isi Kuesioner</button>
-            <a href="data.php" class="btn btn-outline" target="_blank">&#128202; Lihat Data Publik</a>
+            <button class="btn btn-outline" onclick="showPanel('kuesioner',null)">&#128221; Kuesioner</button>
+            <a href="data.php" class="btn btn-outline" target="_blank">&#128202; Data Publik</a>
           </div>
         </div>
       </div>
 
-      <!-- PENDUDUK -->
-      <div id="panel-penduduk" class="admin-panel animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">&#128101; Kelola Data Penduduk</h3>
-        <div id="msg-penduduk" class="success-msg"></div>
-        <div class="card mb-3">
-          <div class="card-header">&#162; Tambah Data Penduduk</div>
+      <!-- INFO KELURAHAN (ganti panel-penduduk) -->
+      <div id="panel-infodesa" class="admin-panel animate-fade-in-up">
+        <h3 style="margin-bottom:1.25rem;">&#127963; Info Kelurahan</h3>
+        <div id="msg-infodesa" class="success-msg"></div>
+        <div class="card">
+          <div class="card-header">&#9998; Edit Informasi Kelurahan</div>
           <div class="card-body">
-            <form id="formPenduduk">
+            <form id="formInfoDesa" enctype="multipart/form-data">
               <input type="hidden" name="desa_id" value="<?= (int)$desa['id'] ?>"/>
               <div class="form-grid">
-                <div class="form-group"><label class="form-label">Nomor RT</label><input name="rt" class="form-input" placeholder="RT 01" required/></div>
-                <div class="form-group"><label class="form-label">Nomor RW</label><input name="rw" class="form-input" placeholder="RW 01" required/></div>
-                <div class="form-group"><label class="form-label">Laki-laki</label><input type="number" name="laki_laki" class="form-input" min="0" placeholder="0" required/></div>
-                <div class="form-group"><label class="form-label">Perempuan</label><input type="number" name="perempuan" class="form-input" min="0" placeholder="0" required/></div>
+                <div class="form-group">
+                  <label class="form-label">Lurah / Kepala Kelurahan</label>
+                  <input name="nama_lurah" class="form-input" placeholder="Nama Lurah" value="<?= e($desa['nama_lurah'] ?? '') ?>"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Jumlah RT</label>
+                  <input type="number" name="jumlah_rt" class="form-input" min="0" placeholder="0" value="<?= (int)($desa['jumlah_rt'] ?? 0) ?>"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Jumlah Lingkungan / Dusun</label>
+                  <input type="number" name="jumlah_lingkungan" class="form-input" min="0" placeholder="0" value="<?= (int)($desa['jumlah_lingkungan'] ?? 0) ?>"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Jumlah Penduduk (jiwa)</label>
+                  <input type="number" name="jumlah_penduduk" class="form-input" min="0" placeholder="0" value="<?= (int)($desa['jumlah_penduduk'] ?? 0) ?>"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Luas Wilayah (km&#178;)</label>
+                  <input type="number" step="0.01" name="luas_wilayah" class="form-input" min="0" placeholder="0.00" value="<?= (float)($desa['luas_wilayah'] ?? 0) ?>"/>
+                </div>
               </div>
-              <button type="submit" class="btn mt-3">&#162; Tambah Data</button>
+              <div class="form-group mt-3">
+                <label class="form-label">&#128247; Ganti Foto Background Hero</label>
+                <input type="file" name="foto_background" id="inputBg" class="form-input" accept="image/*"/>
+                <div id="bgPreviewWrap" style="margin-top:.75rem;<?= $desa['foto_background'] ? '' : 'display:none;' ?>">
+                  <img id="bgPreview" src="<?= $desa['foto_background'] ? '../../uploads/background/'.e($desa['foto_background']) : '' ?>" alt="Background Preview" style="max-height:180px;border-radius:8px;border:1px solid var(--border);object-fit:cover;width:100%;"/>
+                  <?php if($desa['foto_background']): ?>
+                  <p style="font-size:.78rem;color:var(--text-light);margin-top:.4rem;">Background saat ini. Upload baru untuk mengganti.</p>
+                  <?php endif; ?>
+                </div>
+              </div>
+              <button type="submit" class="btn mt-3">&#128190; Simpan Info Kelurahan</button>
             </form>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header">&#128203; Daftar Data Penduduk</div>
-          <div class="table-wrapper">
-            <table id="tablePenduduk">
-              <thead><tr><th>No</th><th>RT</th><th>RW</th><th>Laki-laki</th><th>Perempuan</th><th>Total</th><th>Aksi</th></tr></thead>
-              <tbody>
-                <?php foreach($pendudukData as $i=>$r): ?>
-                <tr id="row-p-<?= $r['id'] ?>">
-                  <td><?= $i+1 ?></td><td><?= e($r['rt']) ?></td><td><?= e($r['rw']) ?></td>
-                  <td><?= fmtNum($r['laki_laki']) ?></td><td><?= fmtNum($r['perempuan']) ?></td><td><strong><?= fmtNum($r['total']) ?></strong></td>
-                  <td><button class="btn btn-danger btn-sm" onclick="hapusPenduduk(<?= $r['id'] ?>)">Hapus</button></td>
-                </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
           </div>
         </div>
       </div>
@@ -221,7 +226,8 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
         <div class="card mb-3">
           <div class="card-header">&#162; Tambah Infografis Baru</div>
           <div class="card-body">
-            <form id="formInfografis">
+            <form id="formInfografis" enctype="multipart/form-data">
+              <input type="hidden" name="desa_id" value="<?= (int)$desa['id'] ?>"/>
               <div class="form-grid">
                 <div class="form-group"><label class="form-label">Judul Infografis</label><input name="judul" class="form-input" placeholder="Judul infografis" required/></div>
                 <div class="form-group"><label class="form-label">Kategori</label>
@@ -239,8 +245,15 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                   </select>
                 </div>
               </div>
-              <div class="form-group mt-2"><label class="form-label">Deskripsi Singkat</label><textarea name="deskripsi" class="form-input" rows="3" placeholder="Deskripsi singkat infografis ini..."></textarea></div>
-              <button type="submit" class="btn mt-3">&#162; Tambah Infografis</button>
+              <div class="form-group mt-2"><label class="form-label">Deskripsi Singkat</label><textarea name="deskripsi" class="form-input" rows="2" placeholder="Deskripsi singkat..."></textarea></div>
+              <div class="form-group mt-2">
+                <label class="form-label">&#128247; Upload Gambar (opsional, jpg/png/webp maks 5MB)</label>
+                <input type="file" name="gambar" id="inputGambarInfografis" class="form-input" accept="image/*"/>
+                <div id="infografisImgPreviewWrap" style="display:none;margin-top:.75rem;">
+                  <img id="infografisImgPreview" src="" style="max-height:160px;border-radius:8px;border:1px solid var(--border);"/>
+                </div>
+              </div>
+              <button type="submit" class="btn mt-3">&#10133; Tambah Infografis</button>
             </form>
           </div>
         </div>
@@ -265,53 +278,83 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
         </div>
       </div>
 
-      <!-- PENGUMUMAN -->
-      <div id="panel-pengumuman" class="admin-panel animate-fade-in-up">
-        <h3 style="margin-bottom:1.25rem;">&#128226; Kelola Pengumuman</h3>
-        <div id="msg-pengumuman" class="success-msg"></div>
+      <!-- BERITA DESA (ganti pengumuman) -->
+      <div id="panel-berita" class="admin-panel animate-fade-in-up">
+        <h3 style="margin-bottom:1.25rem;">&#128240; Berita Desa</h3>
+        <div id="msg-berita" class="success-msg"></div>
         <div class="card mb-3">
-          <div class="card-header">&#162; Tambah Pengumuman</div>
+          <div class="card-header">&#10133; Tambah Berita Baru</div>
           <div class="card-body">
-            <form id="formPengumuman">
-              <div class="form-group mb-3"><label class="form-label">Judul Pengumuman</label><input name="judul" class="form-input" placeholder="Judul pengumuman" required/></div>
-              <div class="form-group mb-3"><label class="form-label">Tanggal</label><input type="date" name="tanggal" class="form-input" value="<?= date('Y-m-d') ?>" required/></div>
-              <div class="form-group mb-3"><label class="form-label">Isi Pengumuman</label><textarea name="isi" class="form-input" rows="4" placeholder="Isi pengumuman..."></textarea></div>
-              <button type="submit" class="btn">&#128226; Tambah Pengumuman</button>
+            <form id="formBerita" enctype="multipart/form-data">
+              <input type="hidden" name="desa_id" value="<?= (int)$desa['id'] ?>"/>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Judul Berita</label>
+                  <input name="judul" class="form-input" placeholder="Judul berita" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tanggal</label>
+                  <input type="date" name="tanggal" class="form-input" value="<?= date('Y-m-d') ?>" required/>
+                </div>
+              </div>
+              <div class="form-group mt-2">
+                <label class="form-label">Isi Berita</label>
+                <textarea name="isi" class="form-input" rows="5" placeholder="Tulis isi berita di sini..."></textarea>
+              </div>
+              <div class="form-group mt-2">
+                <label class="form-label">&#128247; Foto Berita (opsional, maks 5MB)</label>
+                <input type="file" name="foto" id="inputFotoBerita" class="form-input" accept="image/*"/>
+                <div id="beritaPreviewWrap" style="display:none;margin-top:.75rem;">
+                  <img id="beritaPreview" src="" alt="Preview" style="max-height:200px;border-radius:8px;border:1px solid var(--border);"/>
+                </div>
+              </div>
+              <button type="submit" class="btn mt-3">&#128240; Simpan Berita</button>
             </form>
           </div>
         </div>
         <div class="card">
-          <div class="card-header">&#128203; Daftar Pengumuman</div>
-          <div class="table-wrapper">
-            <table id="tablePengumuman">
-              <thead><tr><th>Judul</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
-              <tbody>
-                <?php foreach($pengumumanData as $r): ?>
-                <tr id="row-pg-<?= $r['id'] ?>">
-                  <td><?= e($r['judul']) ?></td>
-                  <td><?= date('d M Y', strtotime($r['tanggal'])) ?></td>
-                  <td><?= $r['aktif']?'<span class="badge badge-green">Aktif</span>':'<span class="badge">Nonaktif</span>' ?></td>
-                  <td><button class="btn btn-danger btn-sm" onclick="hapusPengumuman(<?= $r['id'] ?>)">Hapus</button></td>
-                </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
+          <div class="card-header">&#128203; Daftar Berita (<?= count($beritaData) ?>)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;padding:1rem;">
+            <?php if(empty($beritaData)): ?>
+            <p style="color:var(--text-light);grid-column:1/-1;text-align:center;padding:2rem;">Belum ada berita. Tambahkan berita pertama desa Anda!</p>
+            <?php else: foreach($beritaData as $b): ?>
+            <div id="row-br-<?= $b['id'] ?>" style="background:var(--bg-section);border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+              <?php if($b['foto']): ?>
+              <img src="../../uploads/berita/<?= e($b['foto']) ?>" alt="<?= e($b['judul']) ?>" style="width:100%;height:160px;object-fit:cover;display:block;"/>
+              <?php else: ?>
+              <div style="width:100%;height:80px;background:linear-gradient(135deg,#1a3a5c,#0b7285);display:flex;align-items:center;justify-content:center;font-size:2rem;">&#128240;</div>
+              <?php endif; ?>
+              <div style="padding:.85rem;">
+                <div style="font-weight:700;font-size:.9rem;margin-bottom:.3rem;"><?= e($b['judul']) ?></div>
+                <div style="font-size:.75rem;color:var(--text-light);margin-bottom:.5rem;">&#128197; <?= date('d M Y', strtotime($b['tanggal'])) ?></div>
+                <?php if($b['isi']): ?>
+                <div style="font-size:.8rem;color:var(--text-mid);line-height:1.5;margin-bottom:.75rem;"><?= e(mb_substr($b['isi'],0,100)) ?>...</div>
+                <?php endif; ?>
+                <button class="btn btn-danger btn-sm" onclick="hapusBerita(<?= $b['id'] ?>)">&#128465; Hapus</button>
+              </div>
+            </div>
+            <?php endforeach; endif; ?>
           </div>
         </div>
       </div>
 
-      <!-- DATA DESA (Table Builder) -->
+      <!-- DATA DESA (Advanced Table Builder) -->
       <div id="panel-datadesa" class="admin-panel animate-fade-in-up">
         <h3 style="margin-bottom:1.25rem;">&#128203; Kelola Data Desa</h3>
         <div id="msg-datadesa" class="success-msg"></div>
 
-        <!-- FORM TAMBAH -->
+        <!-- FORM BUILDER -->
         <div class="card mb-3">
-          <div class="card-header">&#162; Tambah Tabel Data Baru</div>
+          <div class="card-header flex-between">
+            <span id="builderFormTitle">&#10133; Tambah Tabel Data Baru</span>
+            <button type="button" id="btnCancelEditTabel" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelEditTabel()">Batal Edit</button>
+          </div>
           <div class="card-body">
             <form id="formDataDesa" onsubmit="submitDataDesa(event)">
               <input type="hidden" name="desa_id" value="<?= (int)$desa['id'] ?>"/>
-              <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+              <input type="hidden" id="editingTabelId" value=""/>
+
+              <div class="form-grid" style="grid-template-columns:1fr 1fr; margin-bottom: 1.25rem;">
                 <div class="form-group">
                   <label class="form-label">Kategori</label>
                   <select name="kategori" id="inputKategori" class="form-input" required>
@@ -328,41 +371,32 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                 </div>
               </div>
 
-              <!-- TABLE BUILDER -->
-              <div style="margin-top:1.25rem;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
-                  <label class="form-label" style="margin:0;">Buat Tabel (tambah/hapus baris &amp; kolom)</label>
-                  <div style="display:flex;gap:.5rem;">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="builderAddCol()">+ Kolom</button>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="builderAddRow()">+ Baris</button>
-                  </div>
-                </div>
-                <div style="overflow-x:auto;">
-                  <table id="tableBuilder" style="border-collapse:collapse;min-width:100%;">
-                    <thead>
-                      <tr id="builderHeader">
-                        <th style="background:var(--bg-section);padding:.5rem;border:1px solid var(--border);font-size:.8rem;">
-                          <input class="form-input col-header" placeholder="Kolom 1" style="min-width:100px;padding:.3rem .5rem;font-size:.8rem;"/>
-                          <button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">&#162;</button>
-                        </th>
-                        <th style="background:var(--bg-section);padding:.5rem;border:1px solid var(--border);font-size:.8rem;">
-                          <input class="form-input col-header" placeholder="Kolom 2" style="min-width:100px;padding:.3rem .5rem;font-size:.8rem;"/>
-                          <button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">&#162;</button>
-                        </th>
-                        <th style="background:var(--primary);color:#fff;padding:.5rem .4rem;border:1px solid var(--border);width:40px;text-align:center;font-size:.75rem;">Hapus</th>
-                      </tr>
-                    </thead>
-                    <tbody id="builderBody">
-                      <tr class="builder-row">
-                        <td style="padding:.35rem;border:1px solid var(--border);"><input class="form-input row-cell" placeholder="-" style="padding:.3rem .5rem;font-size:.85rem;min-width:100px;"/></td>
-                        <td style="padding:.35rem;border:1px solid var(--border);"><input class="form-input row-cell" placeholder="-" style="padding:.3rem .5rem;font-size:.85rem;min-width:100px;"/></td>
-                        <td style="padding:.35rem;border:1px solid var(--border);text-align:center;"><button type="button" onclick="builderRemoveRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;">&#162;</button></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+              <!-- TOOLBAR ACTIONS -->
+              <div style="background:var(--bg-section); padding:.75rem 1rem; border-radius:8px; border:1px solid var(--border); margin-bottom:1rem; display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
+                <span style="font-size:.78rem; font-weight:700; color:var(--text-light); text-transform:uppercase; margin-right:.25rem;">Aksi Spreadsheet:</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="TBL.addRow()" title="Tambah Baris Baru">+ Baris</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="TBL.addCol()" title="Tambah Kolom Baru">+ Kolom</button>
+                <div style="width:1px; height:20px; background:var(--border); margin:0 .25rem;"></div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="TBL.mergeSelected()" title="Gabungkan sel yang dipilih">&#128279; Merge Sel</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="TBL.unmergeSelected()" title="Pisahkan sel yang telah digabung">&#128275; Unmerge Sel</button>
+                <div style="width:1px; height:20px; background:var(--border); margin:0 .25rem;"></div>
+                <button type="button" class="btn btn-outline btn-sm" style="color:var(--red); border-color:#fca5a5;" onclick="TBL.deleteSelectedRow()" title="Hapus Baris Terpilih">&#128465; Hapus Baris</button>
+                <button type="button" class="btn btn-outline btn-sm" style="color:var(--red); border-color:#fca5a5;" onclick="TBL.deleteSelectedCol()" title="Hapus Kolom Terpilih">&#128465; Hapus Kolom</button>
+                <span id="tblSelectionStatus" style="margin-left:auto; font-size:.75rem; color:var(--text-light); font-weight:600;">Pilih sel/area untuk merge/unmerge</span>
               </div>
-              <button type="submit" class="btn mt-3">&#128190; Simpan Tabel</button>
+
+              <!-- SPREADSHEET GRID CONTAINER -->
+              <div style="overflow-x:auto; border:1px solid var(--border); border-radius:8px; max-height:450px; background:#fff;">
+                <table id="tableBuilder" style="border-collapse:collapse; min-width:100%; font-size:.85rem; user-select:none;">
+                  <thead id="builderHeader"></thead>
+                  <tbody id="builderBody"></tbody>
+                </table>
+              </div>
+
+              <div style="margin-top:1.25rem; display:flex; gap:1rem; align-items:center;">
+                <button type="submit" id="btnSubmitTabel" class="btn">&#128190; Simpan Tabel</button>
+                <span style="font-size:.78rem; color:var(--text-light);">&#128161; <em>Petunjuk: Drag/shift-click sel untuk memilih area. Klik Merge Sel untuk menggabungkan kolom/baris.</em></span>
+              </div>
             </form>
           </div>
         </div>
@@ -384,7 +418,10 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
                 <td><span class="badge badge-primary"><?= e($t['kategori']) ?></span></td>
                 <td><?= e($t['judul']) ?></td>
                 <td style="font-size:.8rem;color:var(--text-light)"><?= date('d M Y', strtotime($t['created_at'])) ?></td>
-                <td><button class="btn btn-danger btn-sm" onclick="hapusDataTabel(<?= $t['id'] ?>)">Hapus</button></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" style="margin-right:.3rem;" onclick="editDataTabel(<?= $t['id'] ?>)">&#9998; Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="hapusDataTabel(<?= $t['id'] ?>)">&#128465; Hapus</button>
+                </td>
               </tr>
               <?php endforeach; endif; ?>
             </tbody>
@@ -492,7 +529,11 @@ else echo '<span style="color:#aaa;font-size:.85rem;">Belum</span>';
 
 <script>
 const DESA_ID = <?= (int)$desa['id'] ?>;
-const BASE = '/muaradua-web';
+const BASE = (function() {
+  const path = window.location.pathname;
+  const idx = path.indexOf('/muaradua/');
+  return (idx !== -1) ? path.substring(0, idx) : '';
+})();
 
 
 function showPanel(id, el) {
@@ -527,142 +568,509 @@ function showPanel(id, el) {
 })();
 
 
+// Helper aman untuk parse JSON respon server
+async function safeFetchJson(res) {
+  const text = await res.text();
+  try {
+    const match = text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+    if (match) {
+      return JSON.parse(match[0]);
+    }
+    return JSON.parse(text);
+  } catch (e) {
+    console.error('Raw response:', text);
+    throw new Error(text.replace(/<[^>]*>?/gm, '').trim().substring(0, 120) || 'Respon server tidak valid');
+  }
+}
+
 function showMsg(id, txt, ok=true) {
   const el = document.getElementById('msg-' + id);
   el.style.display = 'block';
   el.style.background = ok ? '#D1FAE5' : '#FEF2F2';
   el.style.color = ok ? '#065F46' : '#B91C1C';
   el.style.borderColor = ok ? '#6EE7B7' : '#FECACA';
-  el.textContent = (ok ? '&#166; ' : ' ') + txt;
+  el.textContent = (ok ? '✓ ' : ' ') + txt;
   setTimeout(() => { el.style.display = 'none'; }, 4000);
 }
 
-// --- PENDUDUK ---
-document.getElementById('formPenduduk').addEventListener('submit', async e => {
+// --- INFO DESA ---
+document.getElementById('inputBg')?.addEventListener('change', function(){
+  const file = this.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { document.getElementById('bgPreview').src = e.target.result; document.getElementById('bgPreviewWrap').style.display='block'; };
+  reader.readAsDataURL(file);
+});
+document.getElementById('formInfoDesa')?.addEventListener('submit', async e => {
   e.preventDefault();
-  const fd = Object.fromEntries(new FormData(e.target));
-  const res = await fetch(BASE + '/api/penduduk.php', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body:JSON.stringify(fd) });
-  const data = await res.json();
-  showMsg('penduduk', data.message, data.success);
-  if (data.success) { e.target.reset(); location.reload(); }
+  const btn = e.target.querySelector('[type=submit]');
+  btn.disabled=true; btn.textContent='Menyimpan...';
+  try {
+    const fd = new FormData(e.target);
+    const res = await fetch(BASE + '/api/info_desa.php', { method:'POST', credentials:'same-origin', body:fd });
+    const data = await safeFetchJson(res);
+    showMsg('infodesa', data.message, data.success);
+    if(data.success){ setTimeout(()=>location.reload(),1500); }
+  } catch(err){ showMsg('infodesa','Gagal: '+err.message,false); }
+  finally { btn.disabled=false; btn.textContent='&#128190; Simpan Info Kelurahan'; }
 });
 
-async function hapusPenduduk(id) {
-  if (!confirm('Hapus data ini?')) return;
-  const res = await fetch(BASE + '/api/penduduk.php?id=' + id, { method:'DELETE', credentials:'same-origin' });
-  const data = await res.json();
-  showMsg('penduduk', data.message, data.success);
-  if (data.success) { document.getElementById('row-p-' + id)?.remove(); }
-}
-
-// --- INFOGRAFIS ---
+// --- INFOGRAFIS (dengan gambar upload) ---
+document.getElementById('inputGambarInfografis')?.addEventListener('change', function(){
+  const file = this.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { document.getElementById('infografisImgPreview').src=e.target.result; document.getElementById('infografisImgPreviewWrap').style.display='block'; };
+  reader.readAsDataURL(file);
+});
 document.getElementById('formInfografis').addEventListener('submit', async e => {
   e.preventDefault();
-  const fd = Object.fromEntries(new FormData(e.target));
-  const res = await fetch(BASE + '/api/infografis.php', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body:JSON.stringify(fd) });
-  const data = await res.json();
-  showMsg('infografis', data.message, data.success);
-  if (data.success) { e.target.reset(); location.reload(); }
+  const btn = e.target.querySelector('[type=submit]');
+  btn.disabled=true; btn.textContent='Menyimpan...';
+  try {
+    const fd = new FormData(e.target);
+    const res = await fetch(BASE + '/api/infografis.php', { method:'POST', credentials:'same-origin', body:fd });
+    const data = await safeFetchJson(res);
+    showMsg('infografis', data.message, data.success);
+    if(data.success){ e.target.reset(); document.getElementById('infografisImgPreviewWrap').style.display='none'; location.reload(); }
+  } catch(err){ showMsg('infografis','Gagal: '+err.message,false); }
+  finally { btn.disabled=false; btn.textContent='&#10133; Tambah Infografis'; }
 });
 
 async function hapusInfografis(id) {
   if (!confirm('Hapus infografis ini?')) return;
   const res = await fetch(BASE + '/api/infografis.php?id=' + id, { method:'DELETE', credentials:'same-origin' });
-  const data = await res.json();
+  const data = await safeFetchJson(res);
   showMsg('infografis', data.message, data.success);
   if (data.success) { document.getElementById('row-i-' + id)?.remove(); }
 }
 
-// --- PENGUMUMAN ---
-document.getElementById('formPengumuman').addEventListener('submit', async e => {
-  e.preventDefault();
-  const fd = Object.fromEntries(new FormData(e.target));
-  const res = await fetch(BASE + '/api/pengumuman.php', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body:JSON.stringify(fd) });
-  const data = await res.json();
-  showMsg('pengumuman', data.message, data.success);
-  if (data.success) { e.target.reset(); location.reload(); }
+// --- BERITA DESA ---
+document.getElementById('inputFotoBerita')?.addEventListener('change', function(){
+  const file = this.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { document.getElementById('beritaPreview').src=e.target.result; document.getElementById('beritaPreviewWrap').style.display='block'; };
+  reader.readAsDataURL(file);
 });
-
-async function hapusPengumuman(id) {
-  if (!confirm('Hapus pengumuman ini?')) return;
-  const res = await fetch(BASE + '/api/pengumuman.php?id=' + id, { method:'DELETE', credentials:'same-origin' });
-  const data = await res.json();
-  showMsg('pengumuman', data.message, data.success);
-  if (data.success) { document.getElementById('row-pg-' + id)?.remove(); }
+document.getElementById('formBerita').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('[type=submit]');
+  btn.disabled=true; btn.textContent='Menyimpan...';
+  try {
+    const fd = new FormData(e.target);
+    const res = await fetch(BASE + '/api/berita.php', { method:'POST', credentials:'same-origin', body:fd });
+    const data = await safeFetchJson(res);
+    showMsg('berita', data.message, data.success);
+    if(data.success){ e.target.reset(); document.getElementById('beritaPreviewWrap').style.display='none'; location.reload(); }
+  } catch(err){ showMsg('berita','Gagal: '+err.message,false); }
+  finally { btn.disabled=false; btn.textContent='&#128240; Simpan Berita'; }
+});
+async function hapusBerita(id) {
+  if(!confirm('Hapus berita ini?')) return;
+  const res = await fetch(BASE+'/api/berita.php?id='+id, {method:'DELETE',credentials:'same-origin'});
+  const data = await safeFetchJson(res);
+  showMsg('berita', data.message, data.success);
+  if(data.success){ document.getElementById('row-br-'+id)?.remove(); }
 }
 
-// --- DATA DESA TABLE BUILDER ---
-function builderGetColCount() {
-  return document.querySelectorAll('#builderHeader .col-header').length;
-}
+// --- SPREADSHEET TABLE BUILDER LOGIC ---
+const TBL = {
+  headers: ['Kolom 1', 'Kolom 2', 'Kolom 3'],
+  matrix: [
+    ['-', '-', '-'],
+    ['-', '-', '-']
+  ],
+  selStart: null,
+  selEnd: null,
+  isDragging: false,
 
-function builderAddCol() {
-  const n = builderGetColCount() + 1;
-  const headerRow = document.getElementById('builderHeader');
-  const delTh = headerRow.lastElementChild;
-  const th = document.createElement('th');
-  th.style.cssText = 'background:var(--bg-section);padding:.5rem;border:1px solid var(--border);font-size:.8rem;';
-  th.innerHTML = `<input class="form-input col-header" placeholder="Kolom ${n}" style="min-width:100px;padding:.3rem .5rem;font-size:.8rem;"/><button type="button" onclick="builderRemoveCol(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.9rem;margin-left:.25rem;">&#162;</button>`;
-  headerRow.insertBefore(th, delTh);
-  document.querySelectorAll('#builderBody .builder-row').forEach(row => {
-    const delTd = row.lastElementChild;
-    const td = document.createElement('td');
-    td.style.cssText = 'padding:.35rem;border:1px solid var(--border);';
-    td.innerHTML = '<input class="form-input row-cell" placeholder="-" style="padding:.3rem .5rem;font-size:.85rem;min-width:100px;"/>';
-    row.insertBefore(td, delTd);
-  });
-}
+  init() {
+    this.render();
+    document.addEventListener('mouseup', () => { this.isDragging = false; });
+  },
 
-function builderRemoveCol(btn) {
-  if (builderGetColCount() <= 1) { alert('Minimal 1 kolom.'); return; }
-  const th = btn.closest('th');
-  const idx = Array.from(th.parentElement.children).indexOf(th);
-  th.remove();
-  document.querySelectorAll('#builderBody .builder-row').forEach(row => {
-    row.children[idx]?.remove();
-  });
-}
+  colName(n) {
+    let name = '';
+    while (n >= 0) {
+      name = String.fromCharCode(65 + (n % 26)) + name;
+      n = Math.floor(n / 26) - 1;
+    }
+    return name;
+  },
 
-function builderAddRow() {
-  const cols = builderGetColCount();
-  const tbody = document.getElementById('builderBody');
-  const tr = document.createElement('tr');
-  tr.className = 'builder-row';
-  let html = '';
-  for (let i = 0; i < cols; i++) {
-    html += '<td style="padding:.35rem;border:1px solid var(--border);"><input class="form-input row-cell" placeholder="-" style="padding:.3rem .5rem;font-size:.85rem;min-width:100px;"/></td>';
+  render() {
+    const numRows = this.matrix.length;
+    const numCols = this.headers.length;
+
+    // Header HTML
+    let hHtml = '<tr><th style="width:40px; background:var(--bg-section); border:1px solid var(--border); text-align:center; color:var(--text-light); font-size:.75rem; user-select:none;">#</th>';
+    for (let c = 0; c < numCols; c++) {
+      hHtml += `<th style="background:var(--bg-section); border:1px solid var(--border); padding:4px; min-width:120px;" onclick="TBL.selectCol(${c})">
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span style="font-size:.7rem; font-weight:700; color:var(--primary); width:20px; text-align:center; cursor:pointer; user-select:none;" title="Pilih Kolom ${this.colName(c)}">${this.colName(c)}</span>
+          <input type="text" class="form-input" style="padding:2px 6px; font-size:.8rem; font-weight:600; text-align:center;" value="${this.escape(this.headers[c])}" oninput="TBL.headers[${c}]=this.value" placeholder="Header ${c+1}"/>
+        </div>
+      </th>`;
+    }
+    hHtml += '</tr>';
+    const headEl = document.getElementById('builderHeader');
+    if (headEl) headEl.innerHTML = hHtml;
+
+    // Body HTML
+    let bHtml = '';
+    for (let r = 0; r < numRows; r++) {
+      bHtml += `<tr><td style="background:var(--bg-section); border:1px solid var(--border); text-align:center; font-weight:700; font-size:.75rem; color:var(--text-light); cursor:pointer; user-select:none;" onclick="TBL.selectRow(${r})" title="Pilih Baris ${r+1}">${r+1}</td>`;
+      for (let c = 0; c < numCols; c++) {
+        const cell = this.matrix[r] ? this.matrix[r][c] : null;
+        if (cell === null && this.isCellHiddenByMerge(r, c)) {
+          continue;
+        }
+
+        let isMerged = false;
+        let cs = 1, rs = 1, val = '';
+        if (typeof cell === 'object' && cell !== null) {
+          isMerged = true;
+          cs = cell.cs || 1;
+          rs = cell.rs || 1;
+          val = cell.v || '';
+        } else {
+          val = cell ?? '';
+        }
+
+        const bg = isMerged ? 'background:#f0fdf4;' : 'background:#fff;';
+        const attrs = (cs > 1 ? ` colspan="${cs}"` : '') + (rs > 1 ? ` rowspan="${rs}"` : '');
+
+        bHtml += `<td ${attrs} id="tbl-cell-${r}-${c}" data-r="${r}" data-c="${c}" style="padding:0; border:1px solid var(--border); ${bg}" 
+          onmousedown="TBL.onCellMouseDown(${r},${c},event)" 
+          onmouseenter="TBL.onCellMouseEnter(${r},${c})">
+          <input type="text" class="form-input" style="border:none; background:transparent; width:100%; height:100%; padding:6px 8px; font-size:.85rem; outline:none;" value="${this.escape(val)}" oninput="TBL.setCellValue(${r},${c},this.value)"/>
+        </td>`;
+      }
+      bHtml += '</tr>';
+    }
+    const bodyEl = document.getElementById('builderBody');
+    if (bodyEl) bodyEl.innerHTML = bHtml;
+    this.updateSelectionStyles();
+  },
+
+  isCellHiddenByMerge(r, c) {
+    for (let or = 0; or <= r; or++) {
+      for (let oc = 0; oc <= c; oc++) {
+        if (or === r && oc === c) continue;
+        const cell = this.matrix[or] ? this.matrix[or][oc] : null;
+        if (typeof cell === 'object' && cell !== null) {
+          if (or + (cell.rs || 1) - 1 >= r && oc + (cell.cs || 1) - 1 >= c) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  },
+
+  escape(str) {
+    if (!str && str !== 0) return '';
+    return String(str).replace(/"/g, '&quot;');
+  },
+
+  setCellValue(r, c, val) {
+    const cell = this.matrix[r][c];
+    if (typeof cell === 'object' && cell !== null) {
+      cell.v = val;
+    } else {
+      this.matrix[r][c] = val;
+    }
+  },
+
+  onCellMouseDown(r, c, e) {
+    if (e.shiftKey && this.selStart) {
+      this.selEnd = { r, c };
+    } else {
+      this.selStart = { r, c };
+      this.selEnd = { r, c };
+    }
+    this.isDragging = true;
+    this.updateSelectionStyles();
+  },
+
+  onCellMouseEnter(r, c) {
+    if (this.isDragging) {
+      this.selEnd = { r, c };
+      this.updateSelectionStyles();
+    }
+  },
+
+  selectRow(r) {
+    this.selStart = { r, c: 0 };
+    this.selEnd = { r, c: this.headers.length - 1 };
+    this.updateSelectionStyles();
+  },
+
+  selectCol(c) {
+    this.selStart = { r: 0, c };
+    this.selEnd = { r: this.matrix.length - 1, c };
+    this.updateSelectionStyles();
+  },
+
+  getNormalizedSel() {
+    if (!this.selStart || !this.selEnd) return null;
+    let r1 = Math.min(this.selStart.r, this.selEnd.r);
+    let r2 = Math.max(this.selStart.r, this.selEnd.r);
+    let c1 = Math.min(this.selStart.c, this.selEnd.c);
+    let c2 = Math.max(this.selStart.c, this.selEnd.c);
+
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          const cell = this.matrix[r] ? this.matrix[r][c] : null;
+          if (cell === null && this.isCellHiddenByMerge(r, c)) {
+            for (let or = 0; or <= r; or++) {
+              for (let oc = 0; oc <= c; oc++) {
+                const oCell = this.matrix[or] ? this.matrix[or][oc] : null;
+                if (typeof oCell === 'object' && oCell !== null) {
+                  if (or + (oCell.rs||1) - 1 >= r && oc + (oCell.cs||1) - 1 >= c) {
+                    if (or < r1) { r1 = or; changed = true; }
+                    if (oc < c1) { c1 = oc; changed = true; }
+                    if (or + (oCell.rs||1) - 1 > r2) { r2 = or + (oCell.rs||1) - 1; changed = true; }
+                    if (oc + (oCell.cs||1) - 1 > c2) { c2 = oc + (oCell.cs||1) - 1; changed = true; }
+                  }
+                }
+              }
+            }
+          } else if (typeof cell === 'object' && cell !== null) {
+            if (r + (cell.rs||1) - 1 > r2) { r2 = r + (cell.rs||1) - 1; changed = true; }
+            if (c + (cell.cs||1) - 1 > c2) { c2 = c + (cell.cs||1) - 1; changed = true; }
+          }
+        }
+      }
+    }
+    return { r1, r2, c1, c2 };
+  },
+
+  updateSelectionStyles() {
+    const sel = this.getNormalizedSel();
+    const allTd = document.querySelectorAll('#builderBody td[id^="tbl-cell-"]');
+    allTd.forEach(td => {
+      const r = parseInt(td.getAttribute('data-r'));
+      const c = parseInt(td.getAttribute('data-c'));
+      let inSel = false;
+      if (sel) {
+        inSel = (r >= sel.r1 && r <= sel.r2 && c >= sel.c1 && c <= sel.c2);
+      }
+      if (inSel) {
+        td.style.backgroundColor = '#e0f2fe';
+        td.style.outline = '2px solid #0284c7';
+        td.style.zIndex = '2';
+        td.style.position = 'relative';
+      } else {
+        const cell = this.matrix[r] ? this.matrix[r][c] : null;
+        const isMerged = (typeof cell === 'object' && cell !== null);
+        td.style.backgroundColor = isMerged ? '#f0fdf4' : '#ffffff';
+        td.style.outline = 'none';
+        td.style.zIndex = 'auto';
+        td.style.position = 'static';
+      }
+    });
+
+    const statusEl = document.getElementById('tblSelectionStatus');
+    if (!statusEl) return;
+    if (!sel) {
+      statusEl.textContent = 'Pilih sel/area untuk merge/unmerge';
+      return;
+    }
+    const rows = sel.r2 - sel.r1 + 1;
+    const cols = sel.c2 - sel.c1 + 1;
+    statusEl.textContent = `Terpilih: Area ${rows} baris × ${cols} kolom`;
+  },
+
+  addRow() {
+    const sel = this.getNormalizedSel();
+    const numCols = this.headers.length;
+    const newRow = Array(numCols).fill('-');
+    if (sel) {
+      this.matrix.splice(sel.r2 + 1, 0, newRow);
+    } else {
+      this.matrix.push(newRow);
+    }
+    this.render();
+  },
+
+  addCol() {
+    const sel = this.getNormalizedSel();
+    const insertIdx = sel ? sel.c2 + 1 : this.headers.length;
+    this.headers.splice(insertIdx, 0, `Kolom ${this.headers.length + 1}`);
+    for (let r = 0; r < this.matrix.length; r++) {
+      this.matrix[r].splice(insertIdx, 0, '-');
+    }
+    this.render();
+  },
+
+  deleteSelectedRow() {
+    if (this.matrix.length <= 1) { alert('Minimal harus ada 1 baris.'); return; }
+    const sel = this.getNormalizedSel();
+    const r1 = sel ? sel.r1 : this.matrix.length - 1;
+    const r2 = sel ? sel.r2 : this.matrix.length - 1;
+    this.unmergeRange(r1, r2, 0, this.headers.length - 1);
+    this.matrix.splice(r1, r2 - r1 + 1);
+    this.selStart = null; this.selEnd = null;
+    this.render();
+  },
+
+  deleteSelectedCol() {
+    if (this.headers.length <= 1) { alert('Minimal harus ada 1 kolom.'); return; }
+    const sel = this.getNormalizedSel();
+    const c1 = sel ? sel.c1 : this.headers.length - 1;
+    const c2 = sel ? sel.c2 : this.headers.length - 1;
+    this.unmergeRange(0, this.matrix.length - 1, c1, c2);
+    this.headers.splice(c1, c2 - c1 + 1);
+    for (let r = 0; r < this.matrix.length; r++) {
+      this.matrix[r].splice(c1, c2 - c1 + 1);
+    }
+    this.selStart = null; this.selEnd = null;
+    this.render();
+  },
+
+  unmergeRange(r1, r2, c1, c2) {
+    for (let r = r1; r <= r2; r++) {
+      for (let c = c1; c <= c2; c++) {
+        const cell = this.matrix[r] ? this.matrix[r][c] : null;
+        if (typeof cell === 'object' && cell !== null) {
+          const val = cell.v || '';
+          const cs = cell.cs || 1, rs = cell.rs || 1;
+          for (let dr = 0; dr < rs; dr++) {
+            for (let dc = 0; dc < cs; dc++) {
+              if (this.matrix[r + dr]) {
+                this.matrix[r + dr][c + dc] = (dr === 0 && dc === 0) ? val : '-';
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+
+  mergeSelected() {
+    const sel = this.getNormalizedSel();
+    if (!sel) { alert('Silakan pilih sel/area yang ingin digabungkan.'); return; }
+    if (sel.r1 === sel.r2 && sel.c1 === sel.c2) { alert('Pilih minimal 2 sel untuk digabungkan.'); return; }
+
+    const combined = [];
+    for (let r = sel.r1; r <= sel.r2; r++) {
+      for (let c = sel.c1; c <= sel.c2; c++) {
+        const cell = this.matrix[r][c];
+        let val = '';
+        if (typeof cell === 'object' && cell !== null) val = cell.v;
+        else if (typeof cell === 'string') val = cell;
+        if (val && val !== '-') combined.push(val);
+      }
+    }
+
+    const mergedVal = combined.join(' ') || '-';
+    const cs = sel.c2 - sel.c1 + 1;
+    const rs = sel.r2 - sel.r1 + 1;
+
+    for (let r = sel.r1; r <= sel.r2; r++) {
+      for (let c = sel.c1; c <= sel.c2; c++) {
+        if (r === sel.r1 && c === sel.c1) {
+          this.matrix[r][c] = { v: mergedVal, cs, rs };
+        } else {
+          this.matrix[r][c] = null;
+        }
+      }
+    }
+    this.render();
+  },
+
+  unmergeSelected() {
+    const sel = this.getNormalizedSel();
+    if (!sel) { alert('Silakan pilih area sel yang digabungkan.'); return; }
+    this.unmergeRange(sel.r1, sel.r2, sel.c1, sel.c2);
+    this.render();
+  },
+
+  loadData(headers, rows) {
+    this.headers = Array.isArray(headers) ? [...headers] : ['Kolom 1', 'Kolom 2'];
+    this.matrix = Array.isArray(rows) ? JSON.parse(JSON.stringify(rows)) : [Array(this.headers.length).fill('-')];
+    this.selStart = null; this.selEnd = null;
+    this.render();
   }
-  html += '<td style="padding:.35rem;border:1px solid var(--border);text-align:center;"><button type="button" onclick="builderRemoveRow(this)" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:1.1rem;">&#162;</button></td>';
-  tr.innerHTML = html;
-  tbody.appendChild(tr);
-}
+};
 
-function builderRemoveRow(btn) {
-  const tr = btn.closest('tr');
-  if (document.querySelectorAll('#builderBody .builder-row').length <= 1) { alert('Minimal 1 baris.'); return; }
-  tr.remove();
-}
+// Initialize Table Builder on page load
+document.addEventListener('DOMContentLoaded', () => { TBL.init(); });
 
 async function submitDataDesa(e) {
   e.preventDefault();
   const desa_id = DESA_ID;
-  const kategori = document.getElementById('inputKategori').value;
-  const judul    = document.getElementById('inputJudul').value.trim();
-  const headers  = Array.from(document.querySelectorAll('#builderHeader .col-header')).map(i => i.value.trim() || '&mdash;');
-  const rows     = Array.from(document.querySelectorAll('#builderBody .builder-row')).map(tr =>
-    Array.from(tr.querySelectorAll('.row-cell')).map(i => i.value.trim() || '&mdash;')
-  );
+  const editingId = document.getElementById('editingTabelId').value;
+  const kategori  = document.getElementById('inputKategori').value;
+  const judul     = document.getElementById('inputJudul').value.trim();
+  const headers   = TBL.headers.map(h => h.trim() || 'Kolom');
+  const rows      = TBL.matrix;
+
   if (!kategori || !judul) { showMsg('datadesa','Kategori dan judul wajib diisi',false); return; }
-  const res  = await fetch(BASE + '/api/data_tabel.php', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body:JSON.stringify({desa_id,kategori,judul,headers,rows}) });
-  const data = await res.json();
-  showMsg('datadesa', data.message, data.success);
-  if (data.success) { location.reload(); }
+
+  const btn = e.target.querySelector('[type=submit]');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+  try {
+    const url = editingId ? (BASE + '/api/data_tabel.php?id=' + editingId) : (BASE + '/api/data_tabel.php');
+    const method = editingId ? 'PATCH' : 'POST';
+    const res = await fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload)
+    });
+    const data = await safeFetchJson(res);
+    showMsg('datadesa', data.message, data.success);
+    if (data.success) {
+      setTimeout(() => location.reload(), 1500);
+    }
+  } catch(err) {
+    showMsg('datadesa', 'Gagal: ' + err.message, false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = editingId ? '&#128190; Perbarui Tabel' : '&#128190; Simpan Tabel';
+  }
+}
+
+async function editDataTabel(id) {
+  try {
+    const res = await fetch(BASE + '/api/data_tabel.php?id=' + id, { credentials: 'same-origin' });
+    const data = await safeFetchJson(res);
+    if (data.success && data.data) {
+      const t = data.data;
+      document.getElementById('editingTabelId').value = t.id;
+      document.getElementById('inputKategori').value = t.kategori;
+      document.getElementById('inputJudul').value = t.judul;
+      document.getElementById('builderFormTitle').innerHTML = '&#9998; Edit Tabel Data Kelurahan';
+      document.getElementById('btnSubmitTabel').innerHTML = '&#128190; Perbarui Tabel';
+      document.getElementById('btnCancelEditTabel').style.display = 'inline-block';
+      TBL.loadData(t.headers, t.rows);
+      showPanel('datadesa', null);
+      document.getElementById('formDataDesa').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      alert('Gagal mengambil data tabel.');
+    }
+  } catch(e) {
+    alert('Terjadi kesalahan: ' + e.message);
+  }
+}
+
+function cancelEditTabel() {
+  document.getElementById('editingTabelId').value = '';
+  document.getElementById('formDataDesa').reset();
+  document.getElementById('builderFormTitle').innerHTML = '&#10133; Tambah Tabel Data Baru';
+  document.getElementById('btnSubmitTabel').innerHTML = '&#128190; Simpan Tabel';
+  document.getElementById('btnCancelEditTabel').style.display = 'none';
+  TBL.loadData(['Kolom 1', 'Kolom 2', 'Kolom 3'], [['-', '-', '-'], ['-', '-', '-']]);
 }
 
 async function hapusDataTabel(id) {
   if (!confirm('Hapus tabel ini?')) return;
   const res  = await fetch(BASE + '/api/data_tabel.php?id=' + id, { method:'DELETE', credentials:'same-origin' });
-  const data = await res.json();
+  const data = await safeFetchJson(res);
   showMsg('datadesa', data.message, data.success);
   if (data.success) { document.getElementById('row-dt-' + id)?.remove(); }
 }
@@ -686,7 +1094,7 @@ document.getElementById('formFoto')?.addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = ' Mengupload...';
   try {
     const res = await fetch(BASE + '/api/foto.php', { method:'POST', credentials:'same-origin', body: fd });
-    const data = await res.json();
+    const data = await safeFetchJson(res);
     showMsg('foto', data.message, data.success);
     if (data.success) { e.target.reset(); document.getElementById('fotoPreviewWrap').style.display='none'; location.reload(); }
   } catch(err) {
@@ -699,7 +1107,7 @@ document.getElementById('formFoto')?.addEventListener('submit', async e => {
 async function hapusFoto(id) {
   if (!confirm('Hapus foto ini? Tindakan tidak dapat dibatalkan.')) return;
   const res  = await fetch(BASE + '/api/foto.php?id=' + id + '&desa_id=' + DESA_ID, { method:'DELETE', credentials:'same-origin' });
-  const data = await res.json();
+  const data = await safeFetchJson(res);
   showMsg('foto', data.message, data.success);
   if (data.success) { document.getElementById('foto-card-' + id)?.remove(); }
 }

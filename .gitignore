@@ -1,6 +1,12 @@
 # Kredensial database lokal/server
 config/db.local.php
 
+# Cookie jar curl (berisi sesi login)
+cookies.txt
+
+# Backup database lokal (berisi data & hash password admin)
+database/backup_*.sql
+
 # File sistem & editor
 .DS_Store
 Thumbs.db

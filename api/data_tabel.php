@@ -6,6 +6,10 @@
  * POST   {desa_id,kategori,judul,headers[],rows[][]} &#8212; tambah
  * DELETE ?id=X                  &#8212; hapus
  */
+error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 require_once '../config/db.php';
 require_once '../config/helpers.php';
 header('Content-Type: application/json; charset=UTF-8');
@@ -42,9 +46,36 @@ if ($method === 'POST') {
         echo json_encode(['success'=>false,'message'=>'Kategori, judul, dan minimal 1 kolom wajib diisi']); exit;
     }
 
-    $stmt = $pdo->prepare("INSERT INTO data_tabel (desa_id,kategori,judul,headers,`rows`) VALUES (?,?,?,?,?)");
-    $stmt->execute([$desa_id, $kategori, $judul, json_encode($headers, JSON_UNESCAPED_UNICODE), json_encode($rows, JSON_UNESCAPED_UNICODE)]);
+    // Kolom slug wajib diisi (NOT NULL tanpa default); di MariaDB mode strict
+    // INSERT tanpa slug akan gagal. Buat dari judul, mis. "Data Pendidikan" -> "data-pendidikan".
+    $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($judul)), '-');
+    $slug = substr($slug !== '' ? $slug : 'tabel', 0, 100);
+
+    $stmt = $pdo->prepare("INSERT INTO data_tabel (desa_id,slug,kategori,judul,headers,`rows`) VALUES (?,?,?,?,?,?)");
+    $stmt->execute([$desa_id, $slug, $kategori, $judul, json_encode($headers, JSON_UNESCAPED_UNICODE), json_encode($rows, JSON_UNESCAPED_UNICODE)]);
     echo json_encode(['success'=>true,'message'=>'Tabel berhasil disimpan','id'=>$pdo->lastInsertId()]);
+    exit;
+}
+
+if ($method === 'PATCH') {
+    $id   = (int)($_GET['id'] ?? 0);
+    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    $stmt = $pdo->prepare("SELECT desa_id FROM data_tabel WHERE id=? LIMIT 1");
+    $stmt->execute([$id]);
+    $row = $stmt->fetch();
+    if (!$row || !isAdminLoggedIn((int)$row['desa_id'])) {
+        echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit;
+    }
+    $kategori = trim($body['kategori'] ?? '');
+    $judul    = trim($body['judul'] ?? '');
+    $headers  = $body['headers'] ?? [];
+    $rows     = $body['rows'] ?? [];
+    if (!$kategori || !$judul || empty($headers)) {
+        echo json_encode(['success'=>false,'message'=>'Kategori, judul, dan minimal 1 kolom wajib diisi']); exit;
+    }
+    $stmt = $pdo->prepare("UPDATE data_tabel SET kategori=?,judul=?,headers=?,`rows`=? WHERE id=?");
+    $stmt->execute([$kategori, $judul, json_encode($headers, JSON_UNESCAPED_UNICODE), json_encode($rows, JSON_UNESCAPED_UNICODE), $id]);
+    echo json_encode(['success'=>true,'message'=>'Tabel berhasil diperbarui']);
     exit;
 }
 

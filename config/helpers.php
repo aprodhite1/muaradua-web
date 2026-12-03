@@ -61,8 +61,11 @@ function getSlugFromPath(): string {
 }
 
 /**
- * Base URL desa untuk dipakai di link navigasi
+ * Base URL desa untuk dipakai di link navigasi (dinamis tanpa hardcode)
  */
 function desaBaseUrl(string $slug): string {
-    return '/muaradua-web/muaradua/' . $slug;
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    $idx = strpos($scriptName, '/muaradua/');
+    $root = ($idx !== false) ? substr($scriptName, 0, $idx) : '';
+    return $root . '/muaradua/' . $slug;
 }

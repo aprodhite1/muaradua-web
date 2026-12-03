@@ -51,8 +51,8 @@ $infografis = $stmt->fetchAll();
 
   <section class="infografis-hero">
     <div class="container">
-      <div class="breadcrumb"><a href="/muaradua-web/">Kecamatan Muaradua</a><span>/</span><a href="index.php">Desa <?= e($desa['nama']) ?></a><span>/</span><span>Infografis</span></div>
-      <h1>&#128200; Infografis Desa <?= e($desa['nama']) ?></h1>
+      <div class="breadcrumb"><a href="/muaradua-web/">Kecamatan Muaradua</a><span>/</span><a href="index.php">Kelurahan <?= e($desa['nama']) ?></a><span>/</span><span>Infografis</span></div>
+      <h1>&#128200; Infografis Kelurahan <?= e($desa['nama']) ?></h1>
       <p>Visualisasi data kependudukan, sosial, dan ekonomi dalam format yang mudah dipahami.</p>
     </div>
   </section>
@@ -69,7 +69,7 @@ $infografis = $stmt->fetchAll();
 
       <!-- Infografis dari database -->
       <?php if (!empty($infografis)): ?>
-      <h3 class="mb-3" style="font-size:1.1rem;">&#128204; Infografis Desa</h3>
+      <h3 class="mb-3" style="font-size:1.1rem;">&#128204; Infografis Kelurahan</h3>
       <div class="inf-grid mb-4" id="infGrid">
         <?php foreach($infografis as $item): ?>
         <div class="inf-card" data-cat="<?= strtolower(e($item['kategori'])) ?>">
